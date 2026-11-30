@@ -156,6 +156,7 @@ canvas#stage{display:block;width:100%;height:auto}
 .foot{max-width:1060px;margin:14px auto 0;padding:0 12px;color:var(--ink-faint);font-size:12px;font-family:var(--font-mono);line-height:1.7}
 @media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
+
 </head>
 <body>
 
@@ -559,6 +560,44 @@ var S={ lang:savedLang, slots:[null,null,null,null,null], selected:0,
   mats:{shard:14,thread:9,hide:5}, hp:{},
   beast:null, duelOver:false, guarding:false, targetPart:0, turn:0, heavyCd:0, lastResult:null, hitAt:0, hitLvl:0 };
 function plateById(id){ for(var i=0;i<PLATES.length;i++) if(PLATES[i].id===id) return PLATES[i]; return null; }
+/* ================= PERSISTENT SAVE (jlyj-save-v1) ================= */
+var SAVE_KEY="jlyj-save-v1";
+function saveGame(){
+  try{
+    var data={v:1,slots:S.slots.slice(),mats:{shard:S.mats.shard,thread:S.mats.thread,hide:S.mats.hide},hp:{},selected:S.selected,lastResult:S.lastResult};
+    for(var k in S.hp){ if(S.hp[k]!=null) data.hp[k]=S.hp[k]; }
+    localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+  }catch(e){}
+}
+function loadGame(){
+  try{
+    var raw=localStorage.getItem(SAVE_KEY); if(!raw) return false;
+    var d=JSON.parse(raw); if(!d||d.v!==1||!Array.isArray(d.slots)||d.slots.length!==5) return false;
+    var slots=[];
+    for(var i=0;i<5;i++){ var id=d.slots[i]; slots.push((id&&plateById(id))?id:null); }
+    if(!d.mats) return false;
+    var shard=parseInt(d.mats.shard,10), thread=parseInt(d.mats.thread,10), hide=parseInt(d.mats.hide,10);
+    if(!isFinite(shard)||!isFinite(thread)||!isFinite(hide)) return false;
+    S.slots=slots;
+    S.mats={shard:Math.max(0,shard),thread:Math.max(0,thread),hide:Math.max(0,hide)};
+    S.hp={};
+    if(d.hp&&typeof d.hp==="object"){
+      for(var j=0;j<5;j++){
+        var v=d.hp[j]!=null?d.hp[j]:d.hp[String(j)];
+        if(v!=null&&isFinite(parseInt(v,10))){
+          var mx=slots[j]?plateById(slots[j]).def*2:0;
+          S.hp[j]=Math.max(0,Math.min(mx,parseInt(v,10)));
+        }
+      }
+    }
+    var sel=parseInt(d.selected,10); S.selected=(isFinite(sel)&&sel>=0&&sel<=4)?sel:0;
+    if(d.lastResult&&typeof d.lastResult==="object"&&d.lastResult.loot){
+      var lr=d.lastResult, lo=lr.loot;
+      S.lastResult={win:!!lr.win,turns:parseInt(lr.turns,10)||1,loot:{shard:parseInt(lo.shard,10)||0,thread:parseInt(lo.thread,10)||0,hide:parseInt(lo.hide,10)||0}};
+    } else S.lastResult=null;
+    return true;
+  }catch(e){ return false; }
+}
 function pname(p){ return p.name[S.lang]||p.name.zh; }
 function pone(p){ return p.one[S.lang]||p.one.zh; }
 function sname(i){ return SLOT_DEFS[i].name[S.lang]||SLOT_DEFS[i].name.zh; }
@@ -633,6 +672,8 @@ function renderMats(){
 
 /* ================= RENDER: bench ================= */
 var lastSewn=-1;
+var benchInitSig=null;
+var benchCeremonyDone=false;
 function renderBench(){
   var c=computeArmour();
   var slotsEl=document.getElementById("slots"); slotsEl.innerHTML="";
@@ -663,7 +704,9 @@ function renderBench(){
     var tmp=S.slots[idx]; S.slots[idx]=S.slots[j]; S.slots[j]=tmp;
     var th=S.hp[idx]; S.hp[idx]=S.hp[j]; S.hp[j]=th;
     S.selected=j; SFX.sew(); renderBench(); if(window.__coach) window.__coach("thread"); }); });
-  var ceremony=(window.__pf!==undefined&&window.__pf<5&&c.filled===5);
+  if(benchInitSig===null) benchInitSig=S.slots.join(",");
+  var ceremony=(!benchCeremonyDone&&S.slots.join(",")!==benchInitSig&&c.filled===5);
+  if(ceremony) benchCeremonyDone=true;
   if(ceremony){ slotsEl.querySelectorAll(".slot").forEach(function(sl,i){ sl.classList.add("ceremony-pop"); sl.style.animationDelay=(i*0.1)+"s"; }); }
   if(lastSewn>=0){ var sr=slotsEl.querySelector('[data-srow="'+lastSewn+'"]');
     if(sr){ sr.classList.add("sewing");
@@ -744,6 +787,7 @@ function renderBench(){
     });
     pl.appendChild(b);
   });
+  saveGame();
 }
 </script>
 <script>
@@ -885,6 +929,7 @@ function beastTurn(){
   logLine(tf("logHit",{m:"<span class='jp'>"+B.intent.jp+"</span> "+(B.intent.name[S.lang]||B.intent.name.zh), s:sname(idx), d:dmg})+(S.guarding?"<span class='good'>"+t("logHitGuard")+"</span>":"")+(nowBroken?"<span class='bad'>"+t("logBreak")+"</span>":""),"");
   if(nowBroken){ SFX.breakIt(); pop("バキッ", 30, 38, "#e4573d", 48, -10); }
   S.guarding=false;
+  saveGame();
   var yt=youTotalHp();
   if(yt.cur<=0){ endDuel(false); return; }
   planIntent(); renderDuel(); drawStage(); renderBench();
@@ -929,6 +974,7 @@ function endDuel(win){
   var loot=win?{shard:6,thread:3,hide:3}:{shard:2,thread:0,hide:0};
   S.mats.shard+=loot.shard; S.mats.thread+=loot.thread; S.mats.hide+=loot.hide;
   S.lastResult={win:win,loot:loot,turns:S.turn+1};
+  saveGame();
   var lootTxt='<span class="pill jade">'+t("matShard")+' +'+loot.shard+'</span>'+(loot.thread?' <span class="pill gold">'+t("matThread")+' +'+loot.thread+'</span>':"")+(loot.hide?' <span class="pill">'+t("matHide")+' +'+loot.hide+'</span>':"");
   if(win){ SFX.win(); pop("討伐", 40, 26, "#39c48d", 58, -5); sparks(50,35,22,["#39c48d","#ffd34d","#ece7d8"],4); logLine("<span class='good'>"+t("logWin")+"</span> "+lootTxt,""); }
   else { SFX.lose(); pop("敗北", 40, 26, "#e4573d", 54, 4); alarm(); logLine("<span class='bad'>"+t("logLose")+"</span> "+lootTxt,""); }
@@ -1034,7 +1080,7 @@ function renderRepair(){
     b.textContent=afford?t("repairBtn"):t("notEnough");
     b.addEventListener("click",function(){
       S.mats.shard-=cost.shard; S.mats.thread-=cost.thread; S.mats.hide-=cost.hide;
-      S.hp[idx]=slotMaxHp(idx); SFX.repair();
+      S.hp[idx]=slotMaxHp(idx); SFX.repair(); saveGame();
       if(window.__coach) window.__coach("repair");
       renderMats(); renderRepair(); renderBench();
     });
@@ -1167,9 +1213,16 @@ var COACH_TXT={
   window.__coachUpdate=function(){ paint(); };
   paint();
 })();
-/* default build: full generating chain, mixed tiers */
-S.slots=["p-wood-j","p-fire-c","p-earth-j","p-metal-c","p-water-j"];
-for(var i=0;i<5;i++) S.hp[i]=slotMaxHp(i);
+/* restore persistent save if present; otherwise default build: full generating chain, mixed tiers */
+var __hasSave=false;
+try{ __hasSave=loadGame(); }catch(e){ __hasSave=false; }
+if(!__hasSave){
+  S.slots=["p-wood-j","p-fire-c","p-earth-j","p-metal-c","p-water-j"];
+  S.hp={};
+  for(var i=0;i<5;i++) S.hp[i]=slotMaxHp(i);
+}else{
+  for(var si=0;si<5;si++){ if(S.slots[si]&&S.hp[si]==null) S.hp[si]=slotMaxHp(si); }
+}
 applyLang();
 </script>
 
