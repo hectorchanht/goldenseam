@@ -201,7 +201,12 @@ canvas#stage{display:block;width:100%;height:auto}
       <div class="chainviz" id="chainviz" aria-label="五行回路"></div>
       <div class="totalbox" id="totalbox"></div>
       <div class="formula" id="formula"></div>
-      <button class="bigbtn" id="toDuelBtn"></button>
+      <div class="duelrow">
+        <div class="diffseg" id="diffseg" role="radiogroup">
+          <button type="button" role="radio" data-diff="normal"></button><button type="button" role="radio" data-diff="hard"></button><button type="button" role="radio" data-diff="hell"></button>
+        </div>
+        <button class="bigbtn" id="toDuelBtn"></button>
+      </div>
     </div>
     <div>
       <h2 class="sec" style="font-size:16px" data-i18n="invH"></h2>
@@ -215,7 +220,7 @@ canvas#stage{display:block;width:100%;height:auto}
 </section>
 
 <section class="view" id="view-duel">
-  <h2 class="sec" data-i18n="duelH"></h2>
+  <h2 class="sec"><span data-i18n="duelH"></span> <span class="pill" id="duelTier"></span></h2>
   <p class="lede" data-i18n="duelLede"></p>
   <div class="cockpit" id="cockpit">
     <canvas id="stage" width="720" height="460"></canvas>
@@ -447,6 +452,27 @@ main{flex:1;min-height:0;display:flex;width:100%}
 @keyframes coachglow{0%,100%{box-shadow:0 0 0 0 rgba(255,211,77,0)}50%{box-shadow:0 0 0 4px rgba(255,211,77,.8)}}
 #view-duel.coaching p.lede{display:none}
 </style>
+<style>
+/* ===== GAME FOCUS LOCK + DIFFICULTY (2026-12-07) ===== */
+/* duel coach = one fixed 2-line slot: text may change mid-round, its height never does */
+#coachDuel{height:calc(2.8em + 20px);overflow:hidden}
+#coachDuel .ctext{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:819px){ #view-duel #coachDuel{height:calc(2.8em + 16px)} }
+/* lock toggle (shared Dawn Focus Lock) sits in the cockpit's top-right corner, in gold */
+#cockpit{--dfl-on:var(--gold);--dfl-on-ink:#1c1808}
+#cockpit.has-lock .fc-tr{display:none}
+/* difficulty picker on the bench (start screen): shares the duel button's row, so it costs the bench no height */
+.duelrow{display:flex;gap:6px;align-items:stretch;flex:none;margin-top:8px}
+.duelrow .bigbtn{margin-top:0;flex:1;min-width:0;line-height:1.2}
+.diffseg{display:flex;gap:5px;flex:none}
+.diffseg button{width:62px;min-width:0;border:2px solid var(--line);background:var(--panel2);color:var(--ink-dim);border-radius:9px;padding:3px 1px;font-family:var(--font-disp);font-size:14px;line-height:1.15;min-height:48px;white-space:nowrap;overflow:hidden}
+.diffseg button small{display:block;font-family:var(--font-mono);font-size:9.5px;letter-spacing:0;opacity:.9;line-height:1.15}
+.diffseg button[aria-checked="true"]{background:var(--gold);color:#1c1808;border-color:var(--bronze-d);font-weight:700}
+.diffseg button[data-diff="hell"][aria-checked="true"]{background:var(--danger);border-color:var(--danger-d,#8f2a1c);color:#fff3ef}
+.diffseg button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.bench-grid .duelrow{flex:none}
+@media(max-width:819px){ #view-bench .duelrow{margin-top:6px} #view-bench .duelrow .bigbtn{margin-top:0;font-size:16px;padding:6px 8px} }
+</style>
 <script>
 "use strict";
 /* ================= I18N — 繁中 / EN / 日本語 / 한국어 ================= */
@@ -670,6 +696,8 @@ function applyLang(){
   document.documentElement.lang=(S.lang==="zh"?"zh-Hant":S.lang);
   if(window.__segUpdate) window.__segUpdate();
   if(window.__coachUpdate) window.__coachUpdate();
+  if(typeof renderDiff==="function") renderDiff();
+  if(FL) FL.relabel();
   renderMats(); renderBench();
   if(S.beast) renderDuel();
   renderRepair();
@@ -804,8 +832,39 @@ function renderBench(){
   saveGame();
 }
 </script>
+<script src="https://dawnstudio.app/lib/dawn-focus-lock/v1/dawn-focus-lock.js"></script>
 <script>
 "use strict";
+/* ================= DIFFICULTY (player-chosen on the bench; one table, newBeast() is its only reader) ================= */
+var DIFFS={
+ normal:{hp:230,atk:16,part:1,  floor:4, loot:1,  name:{zh:"試煉",en:"Trial",ja:"試練",ko:"시련"}},
+ hard:  {hp:300,atk:19,part:1.2,floor:6, loot:1.5,name:{zh:"猛獸",en:"Feral",ja:"猛獣",ko:"맹수"}},
+ hell:  {hp:380,atk:23,part:1.4,floor:9, loot:2,  name:{zh:"地獄",en:"Hell",ja:"地獄",ko:"지옥"}}
+};
+var DIFF_KEY="jlyj-diff-v1", DIFF="normal";
+try{ var _d=localStorage.getItem(DIFF_KEY); if(_d&&DIFFS[_d]) DIFF=_d; }catch(e){}
+function diff(){ return DIFFS[DIFF]||DIFFS.normal; }
+function diffName(k){ var d=DIFFS[k||DIFF]||DIFFS.normal; return d.name[S.lang]||d.name.zh; }
+function setDiff(k){ if(!DIFFS[k]) return; DIFF=k; try{ localStorage.setItem(DIFF_KEY,k); }catch(e){} renderDiff(); }
+function renderDiff(){
+  document.querySelectorAll("#diffseg button").forEach(function(b){
+    var k=b.getAttribute("data-diff"), d=DIFFS[k];
+    b.setAttribute("aria-checked", k===DIFF?"true":"false");
+    b.innerHTML=diffName(k)+'<small>HP '+d.hp+'</small><small>ATK '+d.atk+'</small>';
+    b.setAttribute("aria-label",diffName(k)+" — HP "+d.hp+", ATK "+d.atk);
+  });
+}
+/* ================= GAME FOCUS LOCK (shared Dawn component, cockpit top-right) ================= */
+var FL=null, LOCK_T={zh:"鎖定畫面",en:"Lock screen",ja:"画面ロック",ko:"화면 잠금"};
+function FL_mount(){
+  if(FL||!window.DawnFocusLock) return FL;
+  try{ var ck=document.getElementById("cockpit");
+    FL=DawnFocusLock.mount(ck,{label:function(){ return LOCK_T[S.lang]||LOCK_T.zh; },corner:"right",surface:document.getElementById("view-duel")});
+    ck.classList.add("has-lock"); }catch(e){ FL=null; }
+  if(!FL&&window.console) console.warn("[goldenseam] focus lock unavailable");
+  return FL;
+}
+function roundLive(){ return !!(S.beast&&!S.duelOver); }
 /* ================= DUEL ================= */
 var PART_DEFS=[
  {key:"horn",jp:"ツノ",max:42,name:{zh:"獨角",en:"Horn",ja:"独角",ko:"독각"},note:{zh:"破角：獸攻 −5",en:"Horn broken: beast ATK −5",ja:"角破壊：獣の攻撃 −5",ko:"뿔 파괴: 짐승 공격 −5"}},
@@ -819,8 +878,9 @@ var MOVES=[
  {jp:"タックル",dmg:2,name:{zh:"衝撞",en:"Tackle",ja:"タックル",ko:"돌진"}}
 ];
 function newBeast(){
-  return { hp:230,maxHp:230,atk:16,
-    parts:PART_DEFS.map(function(d){ return {key:d.key,jp:d.jp,hp:d.max,max:d.max,broken:false}; }),
+  var D=diff();
+  return { hp:D.hp,maxHp:D.hp,atk:D.atk,floor:D.floor,tier:DIFF,
+    parts:PART_DEFS.map(function(d){ var mx=Math.round(d.max*D.part); return {key:d.key,jp:d.jp,hp:mx,max:mx,broken:false}; }),
     intent:null,intentDmg:0 };
 }
 function partName(i){ return PART_DEFS[i].name[S.lang]||PART_DEFS[i].name.zh; }
@@ -830,7 +890,7 @@ function planIntent(){
   var B=S.beast; if(!B) return;
   var moves=MOVES.filter(function(m){ if(m.part==="horn"&&B.parts[0].broken) return false; if(m.part==="claw"&&B.parts[2].broken) return false; return true; });
   var m=moves[Math.floor(Math.random()*moves.length)];
-  B.intent=m; B.intentDmg=Math.max(4,B.atk+m.dmg);
+  B.intent=m; B.intentDmg=Math.max(B.floor||4,B.atk+m.dmg);
 }
 function startDuel(){
   for(var i=0;i<5;i++){ if(S.slots[i]&&S.hp[i]==null) S.hp[i]=slotMaxHp(i); }
@@ -839,6 +899,8 @@ function startDuel(){
   document.getElementById("log").innerHTML="";
   logLine(t("logStart"),"jp");
   renderDuel(); drawStage();
+  if(FL_mount()) FL.roundStart();
+  if(window.__coachUpdate) window.__coachUpdate();
 }
 function logLine(txt,cls){ var el=document.getElementById("log"); var d=document.createElement("div"); if(cls) d.className=cls; d.innerHTML=txt; el.appendChild(d); el.scrollTop=el.scrollHeight; }
 /* impact words stay Japanese in every language — the onomatopoeia layer */
@@ -888,6 +950,7 @@ function renderDuel(){
   document.getElementById("youBar").style.width=(yt.max?yt.cur/yt.max*100:0)+"%";
   document.getElementById("cockpit").classList.toggle("critical", yt.max>0 && yt.cur/yt.max<0.3 && !S.duelOver);
   document.getElementById("hudtop").innerHTML='<span class="pill gold">'+t("total")+' '+c.total+'</span><span class="pill jade">'+t("reso")+' +'+c.resonance+'</span><span class="pill">'+t("turn")+' '+(S.turn+1)+'</span>';
+  var dt=document.getElementById("duelTier"); dt.textContent=diffName(B.tier); dt.className="pill"+(B.tier==="hell"?" danger":" gold");
   var pc=document.getElementById("partchips"); pc.innerHTML="";
   B.parts.forEach(function(pt,i){
     var b=document.createElement("button");
@@ -985,7 +1048,10 @@ function playerAttack(kind){
 }
 function endDuel(win){
   S.duelOver=true;
-  var loot=win?{shard:6,thread:3,hide:3}:{shard:2,thread:0,hide:0};
+  if(FL_mount()) FL.roundEnd();
+  if(window.__coachUpdate) window.__coachUpdate();
+  var lm=(S.beast&&DIFFS[S.beast.tier]||DIFFS.normal).loot;
+  var loot=win?{shard:Math.round(6*lm),thread:Math.round(3*lm),hide:Math.round(3*lm)}:{shard:2,thread:0,hide:0};
   S.mats.shard+=loot.shard; S.mats.thread+=loot.thread; S.mats.hide+=loot.hide;
   S.lastResult={win:win,loot:loot,turns:S.turn+1};
   saveGame();
@@ -1109,8 +1175,9 @@ function renderRepair(){
 function switchView(name){
   document.querySelectorAll(".tab").forEach(function(tb){ tb.classList.toggle("active", tb.getAttribute("data-view")===name); });
   document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("active", v.id==="view-"+name); });
+  if(name!=="duel"&&FL_mount()) FL.roundEnd();
   if(name==="duel"&&!S.beast) startDuel();
-  if(name==="duel"&&S.beast){ renderDuel(); drawStage(); }
+  else if(name==="duel"&&S.beast){ renderDuel(); drawStage(); if(roundLive()&&FL_mount()) FL.roundStart(); }
   if(name==="repair") renderRepair();
   if(name==="bench") renderBench();
 }
@@ -1118,6 +1185,8 @@ document.querySelectorAll(".tab").forEach(function(tb){ tb.addEventListener("cli
 document.getElementById("langSel").addEventListener("change",function(){ setLang(this.value); });
 document.getElementById("toDuelBtn").addEventListener("click",function(){ if(window.__coach) window.__coach("enter"); S.beast=null; switchView("duel"); });
 document.getElementById("backBenchBtn").addEventListener("click",function(){ switchView("bench"); });
+document.querySelectorAll("#diffseg button").forEach(function(b){ b.addEventListener("click",function(){ setDiff(b.getAttribute("data-diff")); }); });
+FL_mount();
 document.getElementById("restartBtn").addEventListener("click",function(){ startDuel(); });
 document.getElementById("atkLight").addEventListener("click",function(){ playerAttack("light"); });
 document.getElementById("atkHeavy").addEventListener("click",function(){ if(S.heavyCd<=0) playerAttack("heavy"); });
@@ -1203,7 +1272,7 @@ var COACH_TXT={
       if(benchStep===2){ glow("#toDuelBtn",true); }
     }
     var dDone=paintBar(duelBar,COACH_TXT.duel,duelStep,L(COACH_TXT.duelDone));
-    if(dDone){ duelView.classList.remove("coaching"); duelBar.classList.add("gone"); }
+    if(dDone&&!roundLive()){ duelView.classList.remove("coaching"); duelBar.classList.add("gone"); }
     else {
       if(duelStep===0){ glow("#atkLight",true); glow("#partchips",true); }
       if(duelStep===1){ glow("#atkGuard",true); }

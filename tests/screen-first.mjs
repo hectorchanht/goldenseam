@@ -38,7 +38,9 @@ const gearCover = () => {
   }
   return out;
 };
-const GAME = {"langKey":"jlyj-lang","langSel":"#langSel","enValue":"en","maxControls":22};
+// maxControls 22 -> 25 (2026-12-07): + the 3 difficulty buttons (試煉 / 猛獸 / 地獄) the difficulty doctrine requires on the
+// start screen; they are play choices, not settings. Redeem / language / tester text stay banned by (a).
+const GAME = {"langKey":"jlyj-lang","langSel":"#langSel","enValue":"en","maxControls":25};
 const LIB_URL = "https://dawnstudio.app/lib/dawn-game-settings/v1/dawn-game-settings.js";
 const LIB_MD5 = "9fb2de3978da844b36e9a36433ef20d9";
 
