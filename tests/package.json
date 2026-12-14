@@ -3,8 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node focus-lock.mjs",
-    "test:screen-first": "node screen-first.mjs"
+    "test": "node focus-lock.mjs && node screen-first.mjs && node core-logic.mjs",
+    "test:focus-lock": "node focus-lock.mjs",
+    "test:screen-first": "node screen-first.mjs",
+    "test:core-logic": "node core-logic.mjs"
   },
   "devDependencies": {
     "playwright": "^1.57.0"
