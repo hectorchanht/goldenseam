@@ -3,8 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node focus-lock.mjs && node screen-first.mjs && node core-logic.mjs && node duel-flow.mjs && node session-flow.mjs && node live-state.mjs",
+    "test": "node series-label.mjs && node focus-lock.mjs && node screen-first.mjs && node core-logic.mjs && node duel-flow.mjs && node session-flow.mjs && node live-state.mjs",
     "test:focus-lock": "node focus-lock.mjs",
+    "test:series-label": "node series-label.mjs",
     "test:screen-first": "node screen-first.mjs",
     "test:core-logic": "node core-logic.mjs",
     "test:duel-flow": "node duel-flow.mjs",

@@ -19,5 +19,6 @@ and only leaves at round end, so nothing moves the cockpit mid-round. Difficulty
 地獄 = beast HP 230→380, ATK 16→23, part HP ×1.4, minimum hit 4→9, win loot ×2.
 
 Pins (Playwright, `cd tests && npm i`):
+- `node series-label.mjs [--url …]` — JadeFall series name first in title / og / twitter / manifest / README (ruling 2026-11-30; no browser needed)
 - `node focus-lock.mjs [--url https://goldenseam.dawnstudio.app/]` — lock toggle, no mid-round shift, round start locks, 地獄 numbers
 - `node screen-first.mjs [--url …]` — first screen belongs to play (⚙ settings)
