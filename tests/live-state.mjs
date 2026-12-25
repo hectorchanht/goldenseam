@@ -104,7 +104,7 @@ try {
   check("(ab) chain arrows: ▶ generates, ✕ controls, ＝ same, → neutral / empty", arrows.gen === "▶▶▶▶" && arrows.mix === "✕＝▶✕" && arrows.rev === "→→→→", JSON.stringify(arrows));
 
   await fresh();
-  const total = () => page.evaluate(() => ({ shown: document.querySelector("#totalbox .big").textContent, real: String(computeArmour().total) }));
+  const total = () => page.evaluate(() => ({ shown: document.querySelector("#totalbox .big b").textContent, real: String(computeArmour().total) }));
   await page.click('[data-move="1"][data-idx="0"]');
   const pop1 = await page.evaluate(() => document.querySelectorAll(".slot.ceremony-pop").length);
   await page.waitForTimeout(900);
@@ -122,7 +122,7 @@ try {
     const r = { same: S.beast === B && B.maxHp === 230 && B.atk === 16, hud: document.getElementById("duelTier").textContent };
     const m = S.mats.shard; endDuel(true); r.loot = S.mats.shard - m; startDuel(); r.next = S.beast.maxHp; return r;
   });
-  check("(ac) picking 地獄 mid-duel leaves the live beast and its loot at 試煉 (6), next duel is 地獄 (380)", tier.same && tier.hud === "試煉" && tier.loot === 6 && tier.next === 380, JSON.stringify(tier));
+  check("(ac) picking 地獄 mid-duel leaves the live beast and its loot at 試煉 (6), next duel is 地獄 (380)", tier.same && tier.hud.startsWith("試煉") && tier.loot === 6 && tier.next === 380, JSON.stringify(tier));
   await fresh();
   await page.click("#toDuelBtn");
   const live = await page.evaluate(() => {
@@ -141,7 +141,7 @@ try {
   await page.click(".repairbtn");
   await page.click('.tab[data-view="duel"]');
   const mid = await page.evaluate(() => ({ live: !S.duelOver, hp: S.beast.hp, cur: youTotalHp().cur, max: youTotalHp().max, pill: document.getElementById("youHpPill").textContent, broken: document.querySelectorAll(".armourrow.broken").length }));
-  check("(ac) repairing mid-duel shows on the cockpit when you return, same duel", mid.live && mid.hp === 230 && mid.cur === mid.max && mid.pill.includes(`${mid.max} / ${mid.max}`) && mid.broken === 0, JSON.stringify(mid));
+  check("(ac) repairing mid-duel shows on the cockpit when you return, same duel", mid.live && mid.hp === 230 && mid.cur === mid.max && mid.pill.includes(`${mid.max}/${mid.max}`) && mid.broken === 0, JSON.stringify(mid));
   await page.evaluate(() => { S.beast.intentDmg = 10; beastTurn(); });
   const dmgd = await page.evaluate(() => ({ cur: youTotalHp().cur, max: youTotalHp().max, shard: S.mats.shard }));
   await page.reload({ waitUntil: "load" });

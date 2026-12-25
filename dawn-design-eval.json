@@ -1,0 +1,22 @@
+{
+  "surfaces": [
+    {
+      "surface": "index.html",
+      "primaryAction": { "label": "Duel: wear the sewn armour and fight the beast", "selector": "#toDuelBtn" },
+      "automated": [
+        { "step": "give a new player five plates already sewn in a full generation ring", "by": "default build at the end of index.html" },
+        { "step": "add up armour, resonance and the damage each attack deals", "by": "computeArmour() + printedHit()" },
+        { "step": "point at the next useful tap", "by": "coach bars + .coach-glow" },
+        { "step": "open the repair view with the loot after a duel", "by": "endDuel()" },
+        { "step": "save progress after every change", "by": "saveGame() to localStorage" },
+        { "step": "lock the screen for the duel and release it after", "by": "shared Dawn Focus Lock, roundStart / roundEnd" }
+      ],
+      "userEffort": [
+        "tap a slot, then a plate, to sew it; the arrows reorder the thread",
+        "tap duel; tap a beast part to aim, then slash, hammer or guard",
+        "tap the mend button on each damaged piece"
+      ],
+      "evaluated": "2026-12-25"
+    }
+  ]
+}

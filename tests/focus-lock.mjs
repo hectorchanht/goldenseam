@@ -76,10 +76,10 @@ try {
   await page.waitForTimeout(300);
 
   // ---------- (iv) difficulty picker on the bench (start screen)
-  const picker = await page.$$eval("#diffseg button", (bs) => bs.map((b) => ({ d: b.dataset.diff, on: b.getAttribute("aria-checked"), h: b.getBoundingClientRect().height, txt: b.textContent })));
+  const picker = await page.$$eval("#diffseg button", (bs) => bs.map((b) => ({ d: b.dataset.diff, on: b.getAttribute("aria-checked"), h: b.getBoundingClientRect().height, txt: b.getAttribute("aria-label") + " | " + b.textContent })));
   check("(iv) difficulty picker has 3 tiers incl. hell, normal preselected", picker.length === 3 && picker.some((p) => p.d === "hell") && picker.find((p) => p.d === "normal")?.on === "true", JSON.stringify(picker.map((p) => p.d + ":" + p.on)));
   check("(iv) difficulty buttons >=44px tall", picker.length === 3 && picker.every((p) => p.h >= 44), picker.map((p) => p.h).join(","));
-  check("(iv) top tier named in the game's voice (地獄) and prints its numbers", picker.some((p) => p.d === "hell" && /地獄/.test(p.txt) && /380/.test(p.txt) && /23/.test(p.txt)), JSON.stringify(picker.map((p) => p.txt)));
+  check("(iv) top tier named in the game's voice (地獄) and prints its numbers", picker.some((p) => p.d === "hell" && /地獄/.test(p.txt) && /380.*\|.*380/.test(p.txt) && /23.*\|.*23/.test(p.txt)), JSON.stringify(picker.map((p) => p.txt)));
   const vis = await page.evaluate(() => { const b = document.querySelector('#diffseg button[data-diff="hell"]'); if (!b) return null; const r = b.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { top: r.top, bottom: r.bottom, h: r.height, hit: !!hit && b.contains(hit), duel: (() => { const d = document.getElementById("toDuelBtn").getBoundingClientRect(); return d.bottom <= innerHeight; })() }; });
   check("(iv) picker + duel button visible and tappable on the first 390x844 screen", !!vis && vis.hit && vis.h >= 44 && vis.bottom <= 844 && vis.duel, JSON.stringify(vis));
 

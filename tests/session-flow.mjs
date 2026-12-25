@@ -106,7 +106,7 @@ try {
   const m0 = await page.evaluate(() => { S.beast.hp = 1; return { ...S.mats }; });
   await page.click("#atkLight");
   const win = await page.evaluate(() => ({ over: S.duelOver, mats: { ...S.mats }, r: S.lastResult, pill: document.getElementById("beastHpPill").textContent, dis: ["atkLight", "atkHeavy", "atkGuard"].every((i) => document.getElementById(i).disabled), hp: youTotalHp().cur }));
-  check("(p) killing blow ends the duel as a win, HP pill never goes negative, attacks disabled", win.over && win.r.win && win.pill === "HP 0 / 300" && win.dis, JSON.stringify(win));
+  check("(p) killing blow ends the duel as a win, HP pill never goes negative, attacks disabled", win.over && win.r.win && /\b0\/300$/.test(win.pill) && win.dis, JSON.stringify(win));
   check("(p) 猛獸 win loot ×1.5 = 9 shard / 5 thread / 5 hide", win.mats.shard - m0.shard === 9 && win.mats.thread - m0.thread === 5 && win.mats.hide - m0.hide === 5, JSON.stringify(win.r.loot));
   await page.waitForTimeout(2200);
   check("(p) the win moves to the repair view", (await view()) === "view-repair");
@@ -188,15 +188,15 @@ try {
   const yank = { live: await page.evaluate(() => !S.duelOver && S.beast.hp === 230), view: await view() };
   check("(v2 pre) restart right after a win started a new duel", yank.live, JSON.stringify(yank));
   knownBug("(v2) restarting right after a win stays in the new duel (not pulled to repair)", yank.view === "view-duel", JSON.stringify(yank));
-  // v3: the spine-broken note is appended to the heavy button only, though ×1.3 applies to both attacks.
+  // v3 (fixed 2026-12-25): with the spine broken both attack buttons print the damage they really deal.
   await fresh();
   const pr = await page.evaluate(() => {
     startDuel(); const B = S.beast; B.parts[1].broken = true; S.targetPart = 0; renderDuel();
     const label = document.getElementById("atkLightSub").textContent, heavy = document.getElementById("atkHeavySub").textContent, note = t("vulnNote").trim(), h0 = B.hp;
     playerAttack("light"); S.duelOver = true; return { label, heavyHasNote: heavy.includes(note), dealt: h0 - B.hp, note };
   });
-  check("(v3 pre) the heavy button does carry the ×1.3 note", pr.heavyHasNote && pr.dealt === 29, JSON.stringify(pr));
-  knownBug("(v3) spine broken: the light button prints the real damage or the ×1.3 note", pr.label.includes(String(pr.dealt)) || pr.label.includes(pr.note), JSON.stringify({ label: pr.label, dealt: pr.dealt }));
+  check("(v3) spine broken: both attacks carry the ×1.3 note", pr.heavyHasNote && pr.label.includes(pr.note) && pr.dealt === 29, JSON.stringify(pr));
+  check("(v3) spine broken: the light button prints the damage it deals", pr.label.startsWith(String(pr.dealt)), JSON.stringify({ label: pr.label, dealt: pr.dealt }));
 
   check("no page errors", errors.length === 0, JSON.stringify(errors.slice(0, 3)));
 } catch (e) {

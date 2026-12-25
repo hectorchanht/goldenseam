@@ -84,7 +84,7 @@ try {
     S.mats.hide = 1; renderRepair(); out.disWithHide = document.querySelector("#repairList .repairrow button").disabled;
     return out;
   });
-  check("(f) broken plate with no hide: repair disabled and labelled not-enough", poor.dis && poor.label === poor.notEnough, JSON.stringify(poor));
+  check("(f) broken plate with no hide: repair disabled and labelled not-enough", poor.dis && poor.label.startsWith(poor.notEnough), JSON.stringify(poor));
   check("(f) one hide makes the broken plate repairable", poor.disWithHide === false, JSON.stringify(poor));
   await page.click("#repairList .repairrow button");
   const paid2 = await page.evaluate(() => ({ hp: S.hp[2], mats: { ...S.mats } }));

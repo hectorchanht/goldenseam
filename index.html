@@ -15,404 +15,226 @@
 <style>
 :root{
   --bg:#101210; --bg2:#171a16; --panel:#1d211c; --panel2:#23281f; --line:#3a4034;
-  --ink:#ece7d8; --ink-dim:#b9b3a0; --ink-faint:#8b8674;
-  --jade:#39c48d; --jade-deep:#1e7a58; --jade-pale:#bfead6;
-  --gold:#d9a521; --gold-bright:#ffd34d; --bronze:#a67c3d; --bronze-d:#6e5326;
-  --stone:#6b6f66; --danger:#e4573d; --danger-d:#8f2f1f;
-  --wood:#4caf6d; --fire:#e4573d; --earth:#c98f2e; --metal:#d9a521; --water:#3d9be4;
+  --ink:#ece7d8; --ink-dim:#b9b3a0;
+  --jade:#39c48d; --jade-deep:#1e7a58; --jade-pale:#bfead6; --jade-ink:#39c48d;
+  --gold:#d9a521; --gold-bright:#ffd34d; --gold-ink:#e0b23c; --bronze:#a67c3d; --bronze-d:#6e5326;
+  --stone:#6b6f66; --danger:#e4573d; --danger-d:#8f2f1f; --danger-ink:#ff8a72;
+  --tile:#141c17; --on-gold:#1c1808;
   --radius:10px;
   --font-disp:"DotGothic16","Noto Serif TC",serif;
   --font-body:"Noto Serif TC",serif;
   --font-mono:"Space Mono",monospace;
+  --glyph-ink:var(--panel);
 }
 @media (prefers-color-scheme: light){
-  :root{ --bg:#e8e2d2; --bg2:#ded6c2; --panel:#f2ecdc; --panel2:#e9e1cc; --line:#b9ad8e; --ink:#23251f; --ink-dim:#55503f; --ink-faint:#7d7660; }
+  :root{ --bg:#e8e2d2; --bg2:#ded6c2; --panel:#f2ecdc; --panel2:#e9e1cc; --line:#b9ad8e; --ink:#23251f; --ink-dim:#55503f; --jade-ink:#12694a; --gold-ink:#7a5600; --danger-ink:#a8301a; }
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--font-body);-webkit-tap-highlight-color:transparent;overflow-x:hidden}
-button{font-family:inherit;cursor:pointer;min-height:44px}
-.pill{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-weight:700;font-size:13px;line-height:1;padding:5px 9px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg2);color:var(--ink);white-space:nowrap}
-.pill.jade{border-color:var(--jade-deep);color:var(--jade);background:rgba(57,196,141,.10)}
-.pill.gold{border-color:var(--bronze-d);color:var(--gold);background:rgba(217,165,33,.10)}
-.pill.danger{border-color:var(--danger-d);color:var(--danger);background:rgba(228,87,61,.10)}
-.pill.small{font-size:11px;padding:3px 7px}
-.el-wood{color:var(--wood)!important;border-color:var(--wood)!important}
-.el-fire{color:var(--fire)!important;border-color:var(--fire)!important}
-.el-earth{color:var(--earth)!important;border-color:var(--earth)!important}
-.el-metal{color:var(--metal)!important;border-color:var(--metal)!important}
-.el-water{color:var(--water)!important;border-color:var(--water)!important}
-.topstrip{position:sticky;top:0;z-index:40;background:var(--bg2);border-bottom:3px solid var(--bronze-d);padding:8px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.topstrip .brand{font-family:var(--font-disp);font-size:22px;letter-spacing:.08em;color:var(--ink)}
-.topstrip .brand b{color:var(--gold)}
-.topstrip .mats{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
-.langsel{border:2px solid var(--bronze-d);background:var(--gold);color:#1c1808;border-radius:8px;padding:6px 8px;font-family:var(--font-mono);font-weight:700;font-size:13px;min-height:38px;cursor:pointer}
-.tabs{display:flex;gap:6px;padding:10px 12px 0;max-width:1060px;margin:0 auto}
-.tab{flex:1;border:2px solid var(--line);border-bottom:none;background:var(--bg2);color:var(--ink-dim);border-radius:10px 10px 0 0;padding:10px 4px;font-family:var(--font-disp);font-size:16px;letter-spacing:.06em;min-height:48px}
-.tab.active{background:var(--gold);color:#1c1808;border-color:var(--bronze-d);font-weight:700}
-.tab .sub{display:block;font-family:var(--font-mono);font-size:9px;letter-spacing:.14em;opacity:.75}
-main{max-width:1060px;margin:0 auto;padding:0 12px 90px}
-.view{display:none;border:2px solid var(--line);border-top:3px solid var(--bronze-d);background:var(--panel);border-radius:0 0 12px 12px;padding:14px}
-.view.active{display:block}
-h2.sec{font-family:var(--font-disp);font-size:19px;margin:2px 0 4px;letter-spacing:.05em}
-p.lede{margin:0 0 12px;color:var(--ink-dim);font-size:14px;line-height:1.55}
-.formula{font-family:var(--font-mono);font-size:12px;color:var(--ink-dim);background:var(--bg2);border:1.5px dashed var(--bronze-d);border-radius:8px;padding:8px 10px;line-height:1.7;margin:10px 0}
-.formula b{color:var(--gold)}
-.bench-grid{display:grid;grid-template-columns:1fr;gap:16px}
-@media(min-width:820px){.bench-grid{grid-template-columns:400px 1fr}}
-.slots{display:flex;flex-direction:column;gap:0}
-.slotrow{display:flex;align-items:stretch;gap:10px}
-.thread-rail{display:flex;flex-direction:column;align-items:center;width:26px;flex:none}
-.thread-dot{width:16px;height:16px;border-radius:50%;border:3px solid var(--gold);background:var(--bg);flex:none;z-index:1}
+body{display:flex;flex-direction:column;height:100dvh;background:var(--bg);color:var(--ink);font-family:var(--font-body);-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer;min-height:44px;color:inherit}
+:focus-visible{outline:3px solid var(--gold-ink);outline-offset:2px}
+::selection{background:var(--gold);color:var(--on-gold)}
+svg.dg{display:block;flex:none}
+/* icon law (conv-1771): the words of a sign, for screen readers and for the tests */
+.sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.n{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-weight:700;font-size:15px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.n.jade{color:var(--jade-ink)} .n.gold{color:var(--gold-ink)} .n.danger{color:var(--danger-ink)}
+.el-wood{color:#5cc47e} .el-fire{color:#f0694f} .el-earth{color:#d99c38} .el-metal{color:#e6b832} .el-water{color:#55abf0}
+
+/* one bar on every view: ⚙ (shared lib, left), three places, details */
+.topstrip{position:relative;z-index:40;flex:none;min-height:calc(56px + env(safe-area-inset-top,0px));background:var(--bg2);border-bottom:3px solid var(--bronze-d);padding:env(safe-area-inset-top,0px) 8px 0 60px;display:flex;align-items:center;gap:6px}
+.tabs{display:flex;gap:6px;flex:1;justify-content:center}
+.tab,.iconbtn{width:52px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;border:2px solid var(--line);background:var(--panel2);color:var(--ink-dim);border-radius:10px}
+.tab{flex:0 1 72px}
+.tab.active{background:var(--gold);color:var(--on-gold);border-color:var(--bronze-d);--glyph-ink:var(--gold)}
+.iconbtn{width:44px;flex:none;border-color:transparent;background:none;color:var(--ink)}
+.langsel{border:2px solid var(--bronze-d);background:var(--gold);color:var(--on-gold);border-radius:8px;padding:6px 8px;font-family:var(--font-mono);font-weight:700;font-size:13px;min-height:44px;cursor:pointer}
+
+main{flex:1;min-height:0;display:flex;width:100%;max-width:1060px;margin:0 auto}
+.view{display:none;width:100%;position:relative}
+.view.active{display:flex;flex-direction:column;flex:1;min-height:0}
+#view-bench,#view-repair{padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));overflow-y:auto}
+
+/* ---- bench ---- */
+.segbar{display:flex;gap:6px;margin-bottom:6px;flex:none}
+.segbar button{flex:1;display:flex;align-items:center;justify-content:center;border:2px solid var(--line);background:var(--panel2);color:var(--ink-dim);border-radius:9px}
+.segbar button.on{background:var(--panel);color:var(--gold-ink);border-color:var(--gold)}
+.bench-grid{flex:1;min-height:0;display:flex}
+.bench-grid>div{display:none;flex-direction:column;flex:1;min-width:0}
+.bench-grid>div.show{display:flex}
+.slots{flex:1;display:flex;flex-direction:column;border-radius:var(--radius)}
+.slotrow{flex:1 0 54px;max-height:92px;display:flex;align-items:stretch;gap:6px}
+.thread-rail{position:relative;display:flex;flex-direction:column;align-items:center;width:18px;flex:none}
+.thread-dot{width:14px;height:14px;border-radius:50%;border:3px solid var(--gold);background:var(--bg);flex:none;z-index:1;animation:dotpulse 1.6s ease-in-out infinite}
 .thread-dot.filled{background:var(--gold)}
-.thread-line{width:4px;flex:1;background:repeating-linear-gradient(180deg,var(--gold) 0 6px,transparent 6px 11px);min-height:14px}
-.thread-line.dim{background:var(--line)}
-.slot{flex:1;display:flex;gap:8px;align-items:center;border:2px solid var(--line);background:var(--panel2);border-radius:var(--radius);padding:9px 10px;margin:5px 0;color:var(--ink)}
-.slotmain{flex:1;display:flex;gap:10px;align-items:center;background:none;border:none;text-align:left;color:inherit;padding:0;min-height:44px;min-width:0}
-.slot.selected{border-color:var(--gold);box-shadow:0 0 0 2px rgba(217,165,33,.35)}
-.slot.broken{border-color:var(--danger);opacity:.75}
-.slot .sname{font-family:var(--font-disp);font-size:15px;min-width:52px}
-.slot .sbody{flex:1;min-width:0}
-.slot .splate{font-weight:900;font-size:15px}
-.slot .sempty{color:var(--ink-faint);font-size:13px}
-.slot .spills{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
-.slot .swap{display:flex;flex-direction:column;gap:4px}
-.swap button{min-height:36px;min-width:40px;border:1.5px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:7px;font-size:15px;padding:2px}
-.hpbar{height:8px;background:var(--bg);border:1.5px solid var(--line);border-radius:99px;overflow:hidden;margin-top:5px}
+@keyframes dotpulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.45)}}
+/* gold dashes stream downward along the sewing order */
+.thread-line{width:4px;flex:1;min-height:14px;background:repeating-linear-gradient(180deg,var(--gold) 0 6px,transparent 6px 11px);background-size:4px 22px;animation:threadflow .7s linear infinite}
+.thread-line.dim{background:var(--line);animation:none}
+@keyframes threadflow{from{background-position:0 0}to{background-position:0 22px}}
+.slot{flex:1;min-width:0;display:flex;gap:6px;align-items:center;border:2px solid var(--line);background:var(--panel2);border-radius:var(--radius);padding:0 6px;margin:2px 0}
+.slot.selected{border-color:var(--gold);background:var(--panel)}
+.slot.broken{border-color:var(--danger);border-style:dashed}
+.slot.cracked{background-image:repeating-linear-gradient(115deg,transparent 0 14px,rgba(228,87,61,.16) 14px 16px)}
+.slotmain{flex:1;display:flex;gap:9px;align-items:center;align-self:stretch;background:none;border:none;text-align:left;padding:0;min-width:0;position:relative}
+.slotmain>.dg{color:var(--ink-dim)}
+.sbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.swap{display:flex;gap:4px}
+.swap button{width:44px;border:1.5px solid var(--line);background:var(--bg2);border-radius:7px;font-size:15px;padding:0;min-height:44px}
+.swap button:disabled{visibility:hidden}
+.hpbar{display:block;height:7px;background:var(--bg);border:1px solid var(--line);border-radius:99px;overflow:hidden}
 .hpbar i{display:block;height:100%;background:var(--jade);transition:width .3s}
 .hpbar i.low{background:var(--danger)}
-.chainviz{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:10px 0 2px;font-family:var(--font-mono)}
-.chainviz .node{width:38px;height:38px;border-radius:50%;border:3px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:var(--font-disp);font-size:16px;background:var(--bg2)}
-.chainviz .arr{font-size:15px;font-weight:700;padding:2px 1px}
-.chainviz .arr.good{color:var(--jade)} .chainviz .arr.bad{color:var(--danger)} .chainviz .arr.mid{color:var(--ink-faint)}
-.totalbox{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--bg2);border:2px solid var(--bronze-d);border-radius:var(--radius);padding:10px;margin-top:10px}
-.totalbox .big{font-family:var(--font-mono);font-size:30px;font-weight:700;color:var(--gold);line-height:1}
-.totalbox .lbl{font-family:var(--font-disp);font-size:14px;color:var(--ink-dim)}
-.plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:9px}
-.plate{border:2px solid var(--line);background:var(--panel2);border-radius:var(--radius);padding:10px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:5px;min-height:44px}
-.plate:active{transform:scale(.98)}
+/* a plate: element big, the beast it came from as corner badge, tier = frame (jade with gold stitches / plain stone) */
+.tile{position:relative;flex:none;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:2px dashed var(--stone);background:var(--tile);--glyph-ink:var(--tile)}
+.tile.tier-high{border:3px solid var(--jade);background:
+  radial-gradient(circle at 4px 4px,var(--gold-bright) 0 2px,transparent 2.5px),radial-gradient(circle at calc(100% - 4px) 4px,var(--gold-bright) 0 2px,transparent 2.5px),
+  radial-gradient(circle at 4px calc(100% - 4px),var(--gold-bright) 0 2px,transparent 2.5px),radial-gradient(circle at calc(100% - 4px) calc(100% - 4px),var(--gold-bright) 0 2px,transparent 2.5px),var(--tile)}
+.tile .src{position:absolute;right:-7px;bottom:-7px;padding:1px;border-radius:50%;background:var(--tile);color:#d8d2c0;border:1px solid var(--stone)}
+.tile .ko{position:absolute;left:-7px;top:-7px;padding:1px;border-radius:50%;background:var(--danger-d);color:#fff}
+.tile.empty{color:var(--stone)}
+.chainviz{position:relative;display:flex;align-items:flex-start;justify-content:center;gap:3px;margin:6px 0 0;min-height:46px;flex:none;font-family:var(--font-mono)}
+.chainviz .node{width:34px;height:34px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;background:var(--tile);--glyph-ink:var(--tile)}
+.chainviz .node.none{color:var(--stone);border-style:dashed}
+.chainviz .arr{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:22px;padding-top:7px;font-size:14px;line-height:1;font-weight:700;color:var(--ink-dim)}
+.chainviz .arr[data-n]::after{content:attr(data-n);font-size:12px}
+.chainviz .arr.good{color:var(--jade-ink)} .chainviz .arr.bad{color:var(--danger-ink)}
+.totalbox{display:flex;gap:16px;align-items:center;justify-content:center;min-height:36px;flex:none}
+.totalbox .big{font-size:26px;color:var(--gold-ink)}
+.plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;align-content:start;border-radius:var(--radius)}
+.plate{position:relative;border:2px solid var(--line);background:var(--panel2);border-radius:var(--radius);padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:12px;-webkit-touch-callout:none;user-select:none}
+.plate .tile{width:54px;height:54px}
+.plate:active{transform:scale(.97)}
 .plate.placed{opacity:.38;pointer-events:none}
-.plate.tier-high{border-color:var(--jade-deep)}
-.plate .tierlbl{font-family:var(--font-mono);font-size:9px;letter-spacing:.16em}
-.plate.tier-high .tierlbl{color:var(--jade)} .plate.tier-low .tierlbl{color:var(--ink-faint)}
-.plate .pname{font-weight:900;font-size:16px}
-.plate .pone{font-size:12.5px;color:var(--ink-dim);line-height:1.45}
-.plate .prow{display:flex;gap:4px;flex-wrap:wrap}
-.src{font-size:11px;color:var(--ink-faint);font-family:var(--font-mono)}
-.bigbtn{display:block;width:100%;border:3px solid var(--bronze-d);background:var(--gold);color:#1c1808;font-family:var(--font-disp);font-size:20px;letter-spacing:.08em;border-radius:12px;padding:14px;margin-top:14px;min-height:56px}
-.bigbtn:disabled{background:var(--stone);border-color:var(--line);color:var(--ink-faint)}
-.ghostbtn{border:2px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:10px 14px;font-family:var(--font-disp);font-size:15px;min-height:48px}
-.cockpit{position:relative;border:3px solid var(--bronze-d);border-radius:14px;overflow:hidden;background:#0b0e0c}
+.duelrow{display:flex;gap:6px;align-items:stretch;flex:none;margin-top:6px}
+.diffseg{display:flex;gap:5px;flex:none}
+.diffseg button{width:62px;border:2px solid var(--line);background:var(--panel2);color:var(--ink-dim);border-radius:9px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:60px}
+.diffseg .n{font-size:12px;gap:3px}
+.paws{display:inline-flex}
+.diffseg button[aria-checked="true"]{background:var(--gold);color:var(--on-gold);border-color:var(--bronze-d);--glyph-ink:var(--gold)}
+.diffseg button[data-diff="hell"][aria-checked="true"]{background:var(--danger-d);border-color:var(--danger);color:#fff3ef;--glyph-ink:var(--danger-d)}
+.bigbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-width:0;border:3px solid var(--bronze-d);background:var(--gold);color:var(--on-gold);--glyph-ink:var(--gold);border-radius:12px;padding:8px;min-height:60px}
+.bigbtn:disabled{background:var(--panel2);border-color:var(--line);color:var(--ink-dim);--glyph-ink:var(--panel2)}
+@media(min-width:820px){
+  .segbar{display:none}
+  #view-bench{padding-top:16px}
+  .bench-grid{gap:24px}
+  .bench-grid>div{display:flex;flex:0 0 420px}
+  .bench-grid>div:last-child{flex:1}
+  .plates{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+}
+
+/* ---- duel: the cockpit is the screen, everything else floats on it ---- */
+#view-duel{overflow:hidden;color:#ece7d8;--glyph-ink:#0b0e0c;--ink-dim:#b9b3a0;--line:#4a5143;--jade-ink:#39c48d;--gold-ink:#ffd34d;--danger-ink:#ff8a72}
+.cockpit{position:absolute;inset:0;overflow:hidden;background:#0b0e0c;--dfl-on:var(--gold);--dfl-on-ink:#1c1808}
 .cockpit.shake{animation:shk .28s}
 @keyframes shk{0%,100%{transform:translate(0,0)}20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,2px)}}
-canvas#stage{display:block;width:100%;height:auto}
-.frame-corner{position:absolute;width:44px;height:44px;border:4px solid var(--gold);opacity:.85;pointer-events:none}
-.fc-tl{top:8px;left:8px;border-right:none;border-bottom:none}
-.fc-tr{top:8px;right:8px;border-left:none;border-bottom:none}
-.fc-bl{bottom:8px;left:8px;border-right:none;border-top:none}
-.fc-br{bottom:8px;right:8px;border-left:none;border-top:none}
-.hudtop{position:absolute;top:10px;left:0;right:0;display:flex;justify-content:center;gap:6px;pointer-events:none;flex-wrap:wrap;padding:0 56px}
-.intent{position:absolute;top:52px;left:50%;transform:translateX(-50%);background:rgba(10,10,8,.88);border:2px solid var(--danger);color:#ffd9d2;border-radius:9px;padding:5px 12px;font-family:var(--font-disp);font-size:14px;pointer-events:none;white-space:nowrap}
-.intent.safe{border-color:var(--jade-deep);color:var(--jade-pale)}
-.pop{position:absolute;font-family:var(--font-disp);font-weight:900;pointer-events:none;z-index:5;text-shadow:3px 3px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;animation:popfly .8s ease-out forwards}
-@keyframes popfly{0%{transform:scale(.4) rotate(var(--rot,0deg));opacity:0}18%{transform:scale(1.35) rotate(var(--rot,0deg));opacity:1}70%{opacity:1}100%{transform:scale(1.05) rotate(var(--rot,0deg)) translateY(-26px);opacity:0}}
-.dmgnum{position:absolute;font-family:var(--font-mono);font-weight:700;pointer-events:none;z-index:5;text-shadow:2px 2px 0 #000;animation:popfly .7s ease-out forwards}
+canvas#stage{display:block;width:100%;height:100%}
+.beastplate{position:absolute;left:10px;top:10px;width:min(62%,320px);display:flex;gap:8px;align-items:center;pointer-events:none;text-shadow:0 1px 3px #000}
+.beastplate>.dg{color:var(--danger-ink)}
+.beastplate .bp{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.beastplate .row{display:flex;gap:10px;align-items:center;color:var(--danger-ink)}
+.bigbar{height:9px;background:#0b0e0c;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.bigbar i{display:block;height:100%;transition:width .25s}
+.bigbar i.beast{background:var(--danger)} .bigbar i.you{background:var(--jade)}
+.intent{position:absolute;top:62px;left:10px;display:flex;align-items:center;gap:8px;background:rgba(40,12,8,.88);border:2px solid var(--danger);color:#ffd9d2;border-radius:9px;padding:4px 10px;pointer-events:none}
+.intent .n{font-size:20px}
+.intent.safe{border-color:var(--jade);background:rgba(8,34,24,.88);color:var(--jade-pale)}
+#restartBtn{position:absolute;right:8px;top:60px;color:#ece7d8;background:rgba(11,14,12,.6);border:2px solid var(--line)}
+.partchip{position:absolute;width:64px;height:76px;margin:-32px 0 0 -32px;padding:0;border:0;background:none;color:#ece7d8;display:flex;align-items:flex-end;justify-content:center;border-radius:32px;-webkit-touch-callout:none;user-select:none}
+.partchip .n{font-size:12px;padding:3px 6px;border-radius:7px;background:rgba(11,14,12,.82)}
+.partchip.targeted .n{color:var(--gold-bright)}
+.partchip.brokenp .n{color:var(--danger-ink)}
+.console{position:absolute;left:0;right:0;bottom:0;padding:0 8px calc(8px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto}
+.youline{display:flex;align-items:center;gap:8px;color:var(--jade-ink);text-shadow:0 1px 3px #000}
+.youline .bigbar{flex:1}
+.armourlist{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 8px;min-height:26px}
+.armourrow .n{font-size:12px;gap:3px}
+.armourrow .hpbar{height:5px;margin-top:4px;background:#0b0e0c}
+.armourrow.broken{color:var(--danger-ink)}
+.actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.actbtn{display:flex;align-items:center;justify-content:center;gap:6px;border:3px solid var(--bronze-d);border-radius:12px;padding:0 4px;color:#1c1808;background:var(--gold);--glyph-ink:var(--gold);height:56px}
+.actbtn .n{font-size:18px}
+.actbtn.light{background:var(--jade);border-color:var(--jade-deep);--glyph-ink:var(--jade)}
+.actbtn.guard{background:#23281f;color:#ece7d8;border-color:#6b6f66;--glyph-ink:#23281f}
+.actbtn:disabled{background:#2a2f28;border-color:#3a4034;color:#a9a594;--glyph-ink:#2a2f28}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
 .flash.on{animation:fl .12s}
 @keyframes fl{0%{opacity:.55}100%{opacity:0}}
 .freeze{position:absolute;inset:0;border:10px solid #000;opacity:0;pointer-events:none;z-index:3}
 .freeze.on{opacity:1}
-.bars{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
-@media(min-width:820px){.bars{grid-template-columns:1fr 1fr}}
-.barbox{border:2px solid var(--line);border-radius:var(--radius);background:var(--panel2);padding:10px}
-.barbox h3{margin:0 0 6px;font-family:var(--font-disp);font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
-.bigbar{height:16px;background:var(--bg);border:2px solid var(--line);border-radius:99px;overflow:hidden}
-.bigbar i{display:block;height:100%;transition:width .25s}
-.bigbar i.beast{background:var(--danger)} .bigbar i.you{background:var(--jade)}
-.partchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.partchip{border:2px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:9px;padding:7px 9px;font-size:13px;display:flex;gap:6px;align-items:center;min-height:44px}
-.partchip.targeted{border-color:var(--gold);box-shadow:0 0 0 2px rgba(217,165,33,.3)}
-.partchip.brokenp{border-color:var(--danger);color:var(--danger);text-decoration:line-through}
-.mini-hp{width:52px;height:7px;background:var(--bg);border:1px solid var(--line);border-radius:99px;overflow:hidden}
-.mini-hp i{display:block;height:100%;background:var(--danger)}
-.armourlist{display:flex;flex-direction:column;gap:6px}
-.armourrow{display:flex;align-items:center;gap:8px;font-size:13px}
-.armourrow .an{font-family:var(--font-disp);min-width:44px}
-.armourrow .hpbar{flex:1;margin:0}
-.armourrow.broken{color:var(--danger)}
-.actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
-.actbtn{border:3px solid var(--bronze-d);border-radius:12px;padding:10px 4px;font-family:var(--font-disp);font-size:17px;color:#1c1808;background:var(--gold);min-height:64px;line-height:1.25}
-.actbtn small{display:block;font-family:var(--font-mono);font-size:11px;font-weight:700;opacity:.8}
-.actbtn.light{background:var(--jade);border-color:var(--jade-deep)}
-.actbtn.guard{background:var(--panel2);color:var(--ink);border-color:var(--line)}
-.actbtn:disabled{filter:grayscale(.8);opacity:.5}
-.log{background:#0b0e0c;color:#cfe8d8;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-family:var(--font-mono);font-size:12.5px;line-height:1.75;height:118px;overflow-y:auto;margin-top:12px}
-.log .jp{font-family:var(--font-disp);color:var(--gold-bright)}
-.log .bad{color:#ff9a86}.log .good{color:#7fe6b6}
-.repairrow{display:flex;gap:10px;align-items:center;border:2px solid var(--line);background:var(--panel2);border-radius:var(--radius);padding:10px;margin-bottom:9px;flex-wrap:wrap}
-.repairrow .rbody{flex:1;min-width:180px}
-.repairrow .rname{font-weight:900;font-size:16px}
-.repairbtn{border:2.5px solid var(--bronze-d);background:var(--gold);color:#1c1808;font-family:var(--font-disp);font-size:16px;border-radius:10px;padding:10px 16px;min-height:48px}
-.repairbtn:disabled{background:var(--stone);color:var(--ink-faint);border-color:var(--line)}
-.result-banner{border:3px solid var(--bronze-d);border-radius:12px;padding:16px;text-align:center;margin-bottom:14px;background:var(--bg2)}
-.result-banner .rb-big{font-family:var(--font-disp);font-size:34px;letter-spacing:.1em}
-.result-banner.win .rb-big{color:var(--jade)} .result-banner.lose .rb-big{color:var(--danger)}
-.foot{max-width:1060px;margin:14px auto 0;padding:0 12px;color:var(--ink-faint);font-size:12px;font-family:var(--font-mono);line-height:1.7}
-@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-</style>
-
-<meta name="description" content="玉降系列縫甲對決遊戲 — 排五行相生鏈、縫最強玉甲迎戰強敵。免費即玩｜繁中・English・日本語・한국어" />
-<meta property="og:title" content="JadeFall 系列 — 金縷玉甲 Goldenseam" />
-<meta property="og:description" content="玉降系列縫甲對決遊戲 — 排五行相生鏈、縫最強玉甲迎戰強敵。免費即玩｜繁中・English・日本語・한국어" />
-<meta property="og:type" content="website" />
-<meta property="og:url" content="https://goldenseam.dawnstudio.app/" />
-<link rel="canonical" href="https://goldenseam.dawnstudio.app/" />
-<meta property="og:site_name" content="Dawn Studio" />
-<meta property="og:image" content="https://goldenseam.dawnstudio.app/og.png" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="金縷玉甲 Goldenseam logo" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="JadeFall 系列 — 金縷玉甲 Goldenseam" />
-<meta name="twitter:description" content="玉降系列縫甲對決遊戲 — 排五行相生鏈、縫最強玉甲迎戰強敵。免費即玩｜繁中・English・日本語・한국어" />
-<meta name="twitter:image" content="https://goldenseam.dawnstudio.app/og.png" />
-</head>
-<body>
-
-<div class="topstrip">
-  <div class="brand">金縷<b>玉甲</b></div>
-  <div class="mats" id="mats"></div>
-  <select class="langsel" id="langSel" aria-label="Language / 語言">
-    <option value="zh">繁中</option>
-    <option value="en">EN</option>
-    <option value="ja">日本語</option>
-    <option value="ko">한국어</option>
-  </select>
-</div>
-
-<nav class="tabs" role="tablist">
-  <button class="tab active" data-view="bench" role="tab"><span data-i18n="tabBench"></span><span class="sub" data-i18n="tabBenchSub"></span></button>
-  <button class="tab" data-view="duel" role="tab"><span data-i18n="tabDuel"></span><span class="sub" data-i18n="tabDuelSub"></span></button>
-  <button class="tab" data-view="repair" role="tab"><span data-i18n="tabRepair"></span><span class="sub" data-i18n="tabRepairSub"></span></button>
-</nav>
-
-<main>
-<section class="view active" id="view-bench">
-  <h2 class="sec" data-i18n="benchH"></h2>
-  <p class="lede" data-i18n="benchLede"></p>
-  <div class="bench-grid">
-    <div>
-      <div class="slots" id="slots"></div>
-      <div class="chainviz" id="chainviz" aria-label="五行回路"></div>
-      <div class="totalbox" id="totalbox"></div>
-      <div class="formula" id="formula"></div>
-      <div class="duelrow">
-        <div class="diffseg" id="diffseg" role="radiogroup">
-          <button type="button" role="radio" data-diff="normal"></button><button type="button" role="radio" data-diff="hard"></button><button type="button" role="radio" data-diff="hell"></button>
-        </div>
-        <button class="bigbtn" id="toDuelBtn"></button>
-      </div>
-    </div>
-    <div>
-      <h2 class="sec" style="font-size:16px" data-i18n="invH"></h2>
-      <div class="plates" id="plates"></div>
-      <div class="formula" style="margin-top:12px">
-        <span data-i18n="cycleNote"></span> <b id="cycleText"></b><br>
-        <span data-i18n="counterNote"></span> <span id="counterText"></span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="view" id="view-duel">
-  <h2 class="sec"><span data-i18n="duelH"></span> <span class="pill" id="duelTier"></span></h2>
-  <p class="lede" data-i18n="duelLede"></p>
-  <div class="cockpit" id="cockpit">
-    <canvas id="stage" width="720" height="460"></canvas>
-    <div class="frame-corner fc-tl"></div><div class="frame-corner fc-tr"></div>
-    <div class="frame-corner fc-bl"></div><div class="frame-corner fc-br"></div>
-    <div class="flash" id="flash"></div><div class="freeze" id="freeze"></div>
-    <div class="hudtop" id="hudtop"></div>
-    <div class="intent" id="intent" style="display:none"></div>
-    <div id="pops"></div>
-  </div>
-  <div class="bars">
-    <div class="barbox">
-      <h3><span id="beastName"></span><span class="pill danger" id="beastHpPill"></span></h3>
-      <div class="bigbar"><i class="beast" id="beastBar"></i></div>
-      <div class="partchips" id="partchips"></div>
-    </div>
-    <div class="barbox">
-      <h3><span data-i18n="yourArmour"></span><span class="pill jade" id="youHpPill"></span></h3>
-      <div class="bigbar"><i class="you" id="youBar"></i></div>
-      <div class="armourlist" id="armourlist" style="margin-top:8px"></div>
-    </div>
-  </div>
-  <div class="actions">
-    <button class="actbtn light" id="atkLight"><span data-i18n="atkLight"></span><small id="atkLightSub"></small></button>
-    <button class="actbtn" id="atkHeavy"><span data-i18n="atkHeavy"></span><small id="atkHeavySub"></small></button>
-    <button class="actbtn guard" id="atkGuard"><span data-i18n="atkGuard"></span><small id="atkGuardSub"></small></button>
-  </div>
-  <div class="log" id="log" aria-live="polite"></div>
-  <button class="ghostbtn" id="restartBtn"></button>
-</section>
-
-<section class="view" id="view-repair">
-  <div id="resultSlot"></div>
-  <h2 class="sec" data-i18n="repH"></h2>
-  <p class="lede" data-i18n="repLede"></p>
-  <div id="repairList"></div>
-  <button class="bigbtn" id="backBenchBtn"></button>
-</section>
-</main>
-
-<p class="foot" data-i18n="foot"></p>
-
-<style>
-/* ===== ONE-SCREEN LAW + ANIMATION SYSTEM (appended overrides) ===== */
-main{padding:0 12px 10px}
-.view.active{display:flex;flex-direction:column;height:calc(100dvh - 126px);overflow:hidden}
-.view h2.sec{font-size:17px}
-.view p.lede{font-size:12.5px;margin-bottom:8px;line-height:1.45}
-@media (max-height:700px){ .view p.lede{display:none} }
-.bench-grid{flex:1;min-height:0}
-.bench-grid>div{display:flex;flex-direction:column;min-height:0}
-.slot{padding:5px 8px;margin:3px 0}
-.slot .sname{font-size:13px;min-width:42px}
-.slot .splate{font-size:13.5px}
-.slot .spills{margin-top:2px}
-.hpbar{height:6px;margin-top:3px}
-.plates{overflow:hidden;align-content:start}
-.plate{padding:6px 8px;gap:3px}
-.plate .pname{font-size:14px}
-.plate .pone{font-size:11px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.totalbox{padding:7px 9px;margin-top:6px}
-.totalbox .big{font-size:24px}
-.formula{font-size:11px;padding:6px 8px;margin:6px 0;line-height:1.55}
-.bigbtn{margin-top:8px;min-height:48px;font-size:18px;padding:10px}
-.chainviz{margin:6px 0 0}
-.chainviz .node{width:32px;height:32px;font-size:14px}
-/* thread flow: gold dashes stream downward along the sewing order */
-.thread-line{background:repeating-linear-gradient(180deg,var(--gold) 0 6px,transparent 6px 11px);background-size:4px 22px;animation:threadflow .7s linear infinite}
-@keyframes threadflow{from{background-position:0 0}to{background-position:0 22px}}
-.thread-dot{animation:dotpulse 1.6s ease-in-out infinite}
-@keyframes dotpulse{0%,100%{box-shadow:0 0 0 0 rgba(217,165,33,0)}50%{box-shadow:0 0 9px 2px rgba(217,165,33,.65)}}
-/* sewing moment: slot flashes gold, stitch dashes race around it */
-.slot.sewing{animation:sewflash .6s ease-out}
-@keyframes sewflash{0%{box-shadow:0 0 0 0 rgba(255,211,77,.0);border-color:var(--gold)}30%{box-shadow:0 0 18px 4px rgba(255,211,77,.55)}100%{box-shadow:0 0 0 0 rgba(255,211,77,0)}}
-/* chain trigger: light sweeps node to node */
-.chainviz.flow .node{animation:chainlight 1s ease-in-out}
-.chainviz.flow .arr.good{animation:chainlight 1s ease-in-out}
-@keyframes chainlight{0%{filter:brightness(1)}35%{filter:brightness(1.9);box-shadow:0 0 14px 3px rgba(57,196,141,.7)}100%{filter:brightness(1)}}
-/* duel compaction for one screen */
-#view-duel .cockpit{flex:none}
-#view-duel canvas#stage{max-height:38dvh}
-.bars{margin-top:8px;gap:8px}
-.barbox{padding:7px 9px}
-.barbox h3{font-size:13.5px;margin-bottom:4px}
-.actions{margin-top:8px}
-.actbtn{min-height:54px;font-size:16px;padding:7px 4px}
-.log{height:62px;margin-top:8px;font-size:11.5px;line-height:1.6;padding:7px 10px}
-#restartBtn{margin-top:8px;min-height:40px;padding:6px 12px;font-size:13px;align-self:flex-start}
-/* hit reactions: sparks, debris, alarm, cracks */
+.pop{position:absolute;pointer-events:none;z-index:5;filter:drop-shadow(0 2px 3px #000);animation:popfly .8s ease-out forwards}
+@keyframes popfly{0%{transform:translate(-50%,-50%) scale(.4) rotate(var(--rot,0deg));opacity:0}18%{transform:translate(-50%,-50%) scale(1.3) rotate(var(--rot,0deg));opacity:1}70%{opacity:1}100%{transform:translate(-50%,calc(-50% - 26px)) rotate(var(--rot,0deg));opacity:0}}
+.dmgnum{position:absolute;font-family:var(--font-mono);font-weight:700;pointer-events:none;z-index:6;text-shadow:0 2px 4px #000;animation:popfly .8s ease-out forwards}
 .spark{position:absolute;width:6px;height:6px;pointer-events:none;z-index:6;border-radius:1px;animation:sparkfly .55s ease-out forwards}
 .spark.chunk{width:11px;height:11px;animation-duration:.75s}
 @keyframes sparkfly{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rr));opacity:0}}
 #alarm{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;box-shadow:inset 0 0 46px 8px rgba(228,57,40,.5);border:3px solid rgba(228,57,40,.65)}
 #alarm.on{animation:alarmflash .45s ease-out}
 @keyframes alarmflash{0%{opacity:1}100%{opacity:0}}
-.cockpit.critical .frame-corner{border-color:var(--danger);animation:critpulse .8s ease-in-out infinite}
+.critedge{position:absolute;inset:0;pointer-events:none;border:4px solid var(--danger);opacity:0}
+.cockpit.critical .critedge{animation:critpulse .8s ease-in-out infinite}
 @keyframes critpulse{0%,100%{opacity:.9}50%{opacity:.3}}
 .cockpit.lunge{animation:lunge .22s ease-out}
 @keyframes lunge{0%{transform:scale(1)}35%{transform:scale(1.025) translateY(3px)}100%{transform:scale(1)}}
-.armourrow .cracks,.slot .cracks{font-family:var(--font-mono);color:var(--danger);font-weight:700;font-size:11px;letter-spacing:-1px}
-.slot.cracked{background-image:repeating-linear-gradient(115deg,transparent 0 14px,rgba(228,87,61,.13) 14px 16px)}
-.repairrow.dmg{border-color:var(--danger-d)}
-</style>
-<style>
-/* ===== one-screen shell: flex column, view fills the remaining viewport exactly ===== */
-body{display:flex;flex-direction:column;height:100dvh}
-.topstrip,.tabs{flex:none}
-main{flex:1;min-height:0;display:flex;width:100%}
-.view{width:100%}
-.view.active{height:auto;flex:1;min-height:0}
-#view-repair.active{overflow-y:auto}
-#view-duel canvas#stage{max-height:none}
-.segbar{display:none;gap:6px;margin-bottom:8px;flex:none}
-.segbar button{flex:1;border:2px solid var(--line);background:var(--panel2);color:var(--ink-dim);border-radius:9px;padding:8px 4px;font-family:var(--font-disp);font-size:15px;min-height:44px}
-.segbar button.on{background:var(--gold);color:#1c1808;border-color:var(--bronze-d);font-weight:700}
-.bench-grid>div{overflow:hidden}
-.bench-grid .slots{flex:1;min-height:0;display:flex;flex-direction:column}
-.bench-grid .slotrow{flex:1;min-height:0}
-.bench-grid .slot{height:100%}
-.bench-grid .chainviz,.bench-grid .totalbox,.bench-grid .formula,.bench-grid .bigbtn{flex:none}
-@media(max-width:819px){
-  .topstrip{padding:6px 10px;gap:6px}
-  .topstrip .brand{font-size:18px}
-  .topstrip .pill{font-size:11px;padding:3px 7px}
-  .langsel{min-height:34px;font-size:12px}
-  .tabs{padding-top:6px}
-  .tab{min-height:44px;font-size:14px;padding:7px 2px}
-  .bench-grid{display:block;flex:1;min-height:0}
-  .bench-grid>div{display:none;height:100%}
-  .bench-grid>div.show{display:flex}
-  .bench-grid .slots{flex:none}
-  .bench-grid .slotrow{flex:none}
-  .plates{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-  .plate{padding:7px 8px;gap:3px;min-width:0;overflow:hidden}
-  .plate .pname{font-size:13.5px;line-height:1.3}
-  .plate .pone{font-size:11px;-webkit-line-clamp:2}
-  .plate .src{display:block;font-size:10px}
-  .plate .prow{flex-wrap:wrap;overflow:visible}
-  .plate .prow .pill:nth-child(3){display:inline-flex}
-  .plate .pill.small{font-size:10.5px;padding:3px 6px}
-  .plate .tierlbl{font-size:8.5px}
-  .armourrow{font-size:12px}
-  .segbar{display:flex}
-  #view-duel h2.sec{font-size:15px}
-  #view-duel .coach{font-size:13px;padding:6px 8px}
-  #view-duel .bars{grid-template-columns:1fr 1fr}
-  #view-duel .partchips{flex-direction:column;gap:4px}
-  #view-duel .partchip{width:100%;min-height:34px;padding:4px 6px;font-size:11.5px;flex-wrap:nowrap}
-  #view-duel .partchip span{white-space:nowrap}
-  #view-duel .partchip .mini-hp{display:none}
-  #view-duel .log{height:52px;flex:none}
-  #view-duel #restartBtn{flex:none}
-  #view-duel .armourrow{font-size:11px;gap:5px}
-  #view-duel .armourrow .an{min-width:28px}
-  #view-duel .barbox h3{font-size:12px}
-  #view-duel .actbtn{min-height:52px;font-size:15px}
-  #view-bench h2.sec{font-size:15px}
-  #view-bench p.lede{display:none}
-  #view-bench .slot{padding:4px 6px;margin:2px 0}
-  #view-bench .slot .swap{flex-direction:row}
-  #view-bench .slot .swap button{min-height:34px;min-width:36px}
-  #view-bench .slot .sname{min-width:36px;font-size:12.5px}
-  #view-bench .slot .splate{font-size:13px}
-  #view-bench .slot .spills{flex-wrap:nowrap;overflow:hidden}
-  #view-bench .chainviz .node{width:27px;height:27px;font-size:13px}
-  #view-bench .totalbox{gap:5px;padding:6px 8px}
-  #view-bench .totalbox .big{font-size:21px}
-  #view-bench .totalbox .pill{font-size:11px;padding:3px 7px}
-  #view-bench .formula{font-size:9.5px;line-height:1.45;padding:5px 7px}
-  #view-bench .bigbtn{min-height:48px;font-size:17px;margin-top:6px}
-  #view-bench .slots{flex:1;min-height:0}
-  #view-bench .slotrow{flex:1;min-height:0}
-  #view-bench .slot{height:100%}
-  #view-bench.view{padding:10px}
-  #view-bench .chainviz{margin-top:4px}
-}
-@media(max-height:720px){
-  .bench-grid>div:last-child .formula{display:none}
-  .log{height:48px}
-}
-</style>
-<style>
+
+/* ---- repair ---- */
+.mats{display:flex;gap:18px;justify-content:center;align-items:center;min-height:40px;flex:none;margin-bottom:6px}
+.mats .n{font-size:18px}
+.repairrow{position:relative;display:flex;gap:12px;align-items:center;border:2px solid var(--danger-d);background:var(--panel2);border-radius:var(--radius);padding:9px 8px 9px 10px;margin-bottom:8px}
+.repairrow>.dg{color:var(--ink-dim)}
+.rbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.rcost{display:flex;gap:8px;flex-wrap:wrap}
+.rcost .n{font-size:14px}
+.rcost .lack{color:var(--danger-ink);text-decoration:underline 2px;text-underline-offset:4px}
+.repairbtn{flex:none;width:60px;min-height:52px;display:flex;align-items:center;justify-content:center;border:3px solid var(--bronze-d);background:var(--gold);color:var(--on-gold);--glyph-ink:var(--gold);--glyph-accent:var(--on-gold);border-radius:10px;padding:0}
+.repairbtn:disabled{background:var(--panel);color:var(--ink-dim);border-color:var(--line);--glyph-ink:var(--panel);--glyph-accent:var(--ink-dim)}
+.allgood{display:flex;justify-content:center;align-items:center;flex:1;min-height:180px;color:var(--jade-ink)}
+#repairList{flex:1;display:flex;flex-direction:column}
+.result-banner{position:relative;border:3px solid var(--bronze-d);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--bg2);--glyph-ink:var(--bg2);display:flex;flex-direction:column;align-items:center;gap:10px;flex:none}
+.result-banner.win .rb-big{color:var(--jade-ink)} .result-banner.lose .rb-big{color:var(--danger-ink)}
+.rloot{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+#backBenchBtn{flex:none;max-width:420px;margin:6px auto 0}
+
+/* ---- details: every word of the game lives here ---- */
+.sheet{width:min(100vw - 16px,560px);max-width:none;max-height:calc(100dvh - 32px);padding:0;border:2px solid var(--bronze-d);border-radius:14px;background:var(--panel);color:var(--ink);overflow:hidden}
+.sheet[open]{display:flex;flex-direction:column}
+.sheet::backdrop{background:rgba(8,10,8,.72)}
+.sheet header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 16px;border-bottom:2px solid var(--line);flex:none}
+.sheet h2{margin:0;font-family:var(--font-disp);font-size:19px;line-height:1.3}
+.sheet .sbox{overflow-y:auto;overscroll-behavior:contain;padding:12px 16px 20px;font-size:15px;line-height:1.6}
+.sheet h3{margin:22px 0 6px;font-family:var(--font-disp);font-size:16px;color:var(--gold-ink)}
+.sheet p{margin:0 0 8px}
+.sheet dl{margin:0;display:grid;gap:10px}
+.sheet dl>div{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center}
+.sheet dt{display:flex;justify-content:center}
+.sheet dd{margin:0}
+.sheet dd b{display:block}
+.sheet .log{font-family:var(--font-mono);font-size:13px}
+.good{color:var(--jade-ink)}.bad{color:var(--danger-ink)}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* teach-then-test: the hint is a sign sequence, its sentence is in .sr and in the details */
+.coach{display:flex;gap:12px;align-items:center;justify-content:center;height:30px;margin-bottom:6px;color:var(--gold-ink);flex:none}
+.coach .chint{display:flex;gap:6px;align-items:center}
+.coach .cdot{display:flex;gap:4px;flex:none}
+.coach .cdot i{width:8px;height:8px;border-radius:50%;border:2px solid var(--gold);display:block}
+.coach .cdot i.done{background:var(--gold)}
+.coach.gone{display:none}
+#coachDuel{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));margin:0;padding:0 8px;border-radius:9px;background:rgba(11,14,12,.7);pointer-events:none}
+.coach-glow{animation:coachglow 1.1s ease-in-out infinite!important}
+@keyframes coachglow{0%,100%{outline:3px solid rgba(255,211,77,0)}50%{outline:3px solid var(--gold-bright)}}
+.partchips.coach-glow{animation:none!important}
+.partchips.coach-glow .partchip .n{animation:coachglow 1.1s ease-in-out infinite}
 /* ===== FULL ANIMATION LAW: per-action particles, ceremonies, living scenes ===== */
 .view.active{animation:viewin .3s ease-out}
 @keyframes viewin{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
-.topstrip .brand b{animation:goldshimmer 2.6s ease-in-out infinite}
-@keyframes goldshimmer{0%,100%{text-shadow:0 0 0 rgba(255,211,77,0)}50%{text-shadow:0 0 12px rgba(255,211,77,.85)}}
+/* sewing moment: the slot flashes gold */
+.slot.sewing{animation:sewflash .6s ease-out}
+@keyframes sewflash{0%{border-color:var(--gold)}30%{border-color:var(--gold-bright);background-color:rgba(255,211,77,.35)}100%{border-color:var(--line)}}
+/* chain trigger: light sweeps node to node */
+.chainviz.flow .node,.chainviz.flow .arr.good{animation:chainlight 1s ease-in-out}
+@keyframes chainlight{0%,100%{filter:brightness(1)}35%{filter:brightness(1.9)}}
 /* slash streaks — light attack signature */
 .slash{position:absolute;width:96px;height:13px;pointer-events:none;z-index:6;border-radius:99px;
   background:linear-gradient(90deg,transparent,#39c48d 30%,#eafff5 50%,#39c48d 70%,transparent);
@@ -434,55 +256,119 @@ main{flex:1;min-height:0;display:flex;width:100%}
 .flowdot{position:absolute;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:5;box-shadow:0 0 9px 2px currentColor}
 /* gold thread light trail on the rail */
 .threadpulse{position:absolute;left:50%;top:0;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--gold-bright);box-shadow:0 0 16px 5px rgba(255,211,73,.8);pointer-events:none;z-index:3;animation:trailmove .55s ease-in forwards}
-.thread-rail{position:relative}
 @keyframes trailmove{from{transform:translateY(-4px);opacity:1}to{transform:translateY(46px);opacity:0}}
 /* reward ceremony: staggered pops + finale */
 .ceremony .popin{animation:cerpop .45s cubic-bezier(.2,1.6,.4,1) backwards}
 @keyframes cerpop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
-.finale{margin-top:10px;font-family:var(--font-disp);font-size:19px;color:var(--gold);animation:cerpop .5s cubic-bezier(.2,1.6,.4,1) backwards;text-shadow:0 0 14px rgba(255,211,77,.5)}
+.finale{display:flex;align-items:center;justify-content:center;animation:cerpop .5s cubic-bezier(.2,1.6,.4,1) backwards}
 .slot.ceremony-pop{animation:cerpop .45s cubic-bezier(.2,1.6,.4,1) backwards}
 .benchflash{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(255,211,77,.35),transparent 65%);pointer-events:none;opacity:0;z-index:2}
 .benchflash.on{animation:bflash .8s ease-out}
 @keyframes bflash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
-#view-bench{position:relative}
 </style>
-<style>
-/* ===== TEACH-THEN-TEST: in-screen coach bars, first-appearance teaching ===== */
-.coach{display:flex;gap:8px;align-items:center;border:2px solid var(--gold);background:rgba(217,165,33,.13);border-radius:10px;padding:8px 10px;font-family:var(--font-disp);font-size:14.5px;line-height:1.4;margin-bottom:8px;flex:none;animation:viewin .3s ease-out}
-.coach .cdot{margin-left:auto;display:flex;gap:4px;flex:none}
-.coach .cdot i{width:9px;height:9px;border-radius:50%;border:2px solid var(--gold);display:block}
-.coach .cdot i.done{background:var(--gold)}
-.coach.gone{display:none}
-.coach-glow{animation:coachglow 1.1s ease-in-out infinite!important}
-@keyframes coachglow{0%,100%{box-shadow:0 0 0 0 rgba(255,211,77,0)}50%{box-shadow:0 0 0 4px rgba(255,211,77,.8)}}
-#view-duel.coaching p.lede{display:none}
-</style>
-<style>
-/* ===== GAME FOCUS LOCK + DIFFICULTY (2026-12-07) ===== */
-/* duel coach = one fixed 2-line slot: text may change mid-round, its height never does */
-#coachDuel{height:calc(2.8em + 20px);overflow:hidden}
-#coachDuel .ctext{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-@media(max-width:819px){ #view-duel #coachDuel{height:calc(2.8em + 16px)} }
-/* lock toggle (shared Dawn Focus Lock) sits in the cockpit's top-right corner, in gold */
-#cockpit{--dfl-on:var(--gold);--dfl-on-ink:#1c1808}
-#cockpit.has-lock .fc-tr{display:none}
-/* difficulty picker on the bench (start screen): shares the duel button's row, so it costs the bench no height */
-.duelrow{display:flex;gap:6px;align-items:stretch;flex:none;margin-top:8px}
-.duelrow .bigbtn{margin-top:0;flex:1;min-width:0;line-height:1.2}
-.diffseg{display:flex;gap:5px;flex:none}
-.diffseg button{width:62px;min-width:0;border:2px solid var(--line);background:var(--panel2);color:var(--ink-dim);border-radius:9px;padding:3px 1px;font-family:var(--font-disp);font-size:14px;line-height:1.15;min-height:48px;white-space:nowrap;overflow:hidden}
-.diffseg button small{display:block;font-family:var(--font-mono);font-size:9.5px;letter-spacing:0;opacity:.9;line-height:1.15}
-.diffseg button[aria-checked="true"]{background:var(--gold);color:#1c1808;border-color:var(--bronze-d);font-weight:700}
-.diffseg button[data-diff="hell"][aria-checked="true"]{background:var(--danger);border-color:var(--danger-d,#8f2a1c);color:#fff3ef}
-.diffseg button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.bench-grid .duelrow{flex:none}
-@media(max-width:819px){ #view-bench .duelrow{margin-top:6px} #view-bench .duelrow .bigbtn{margin-top:0;font-size:16px;padding:6px 8px} }
-</style>
+
+<meta name="description" content="玉降系列縫甲對決遊戲 — 排五行相生鏈、縫最強玉甲迎戰強敵。免費即玩｜繁中・English・日本語・한국어" />
+<meta property="og:title" content="JadeFall 系列 — 金縷玉甲 Goldenseam" />
+<meta property="og:description" content="玉降系列縫甲對決遊戲 — 排五行相生鏈、縫最強玉甲迎戰強敵。免費即玩｜繁中・English・日本語・한국어" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://goldenseam.dawnstudio.app/" />
+<link rel="canonical" href="https://goldenseam.dawnstudio.app/" />
+<meta property="og:site_name" content="Dawn Studio" />
+<meta property="og:image" content="https://goldenseam.dawnstudio.app/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="金縷玉甲 Goldenseam logo" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="JadeFall 系列 — 金縷玉甲 Goldenseam" />
+<meta name="twitter:description" content="玉降系列縫甲對決遊戲 — 排五行相生鏈、縫最強玉甲迎戰強敵。免費即玩｜繁中・English・日本語・한국어" />
+<meta name="twitter:image" content="https://goldenseam.dawnstudio.app/og.png" />
+</head>
+<body>
+
+<h1 class="sr">金縷玉甲 Goldenseam</h1>
+<header class="topstrip">
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-view="bench" role="tab" aria-selected="true"><span class="g" data-g="needle"></span><span class="sr" data-i18n="tabBench"></span></button>
+    <button class="tab" data-view="duel" role="tab" aria-selected="false"><span class="g" data-g="act-fight"></span><span class="sr" data-i18n="tabDuel"></span></button>
+    <button class="tab" data-view="repair" role="tab" aria-selected="false"><span class="g" data-g="repair"></span><span class="sr" data-i18n="tabRepair"></span></button>
+  </nav>
+  <button class="iconbtn" id="infoBtn" type="button" aria-haspopup="dialog"><span class="g" data-g="info"></span><span class="sr" data-i18n="info"></span></button>
+  <select class="langsel" id="langSel" aria-label="Language / 語言">
+    <option value="zh">繁中</option>
+    <option value="en">EN</option>
+    <option value="ja">日本語</option>
+    <option value="ko">한국어</option>
+  </select>
+</header>
+
+<main>
+<section class="view active" id="view-bench">
+  <div class="bench-grid">
+    <div>
+      <div class="slots" id="slots"></div>
+      <div class="chainviz" id="chainviz"></div>
+      <div class="totalbox" id="totalbox"></div>
+      <div class="duelrow">
+        <div class="diffseg" id="diffseg" role="radiogroup">
+          <button type="button" role="radio" data-diff="normal"></button><button type="button" role="radio" data-diff="hard"></button><button type="button" role="radio" data-diff="hell"></button>
+        </div>
+        <button class="bigbtn" id="toDuelBtn"></button>
+      </div>
+    </div>
+    <div>
+      <div class="plates" id="plates"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="view-duel">
+  <div class="cockpit" id="cockpit">
+    <canvas id="stage" width="320" height="584"></canvas>
+    <div class="critedge"></div>
+    <div class="flash" id="flash"></div><div class="freeze" id="freeze"></div>
+    <div class="partchips" id="partchips"></div>
+    <div class="beastplate">
+      <span class="g" data-g="qiongqi" data-s="34"></span>
+      <div class="bp">
+        <span class="sr" id="beastName"></span>
+        <div class="row"><span class="n" id="beastHpPill"></span><span id="duelTier"></span></div>
+        <div class="bigbar"><i class="beast" id="beastBar"></i></div>
+      </div>
+    </div>
+    <div class="intent" id="intent" style="display:none"></div>
+    <button class="iconbtn" id="restartBtn" type="button"><span class="g" data-g="retry"></span><span class="sr" data-i18n="restart"></span></button>
+    <div id="pops"></div>
+  </div>
+  <div class="console">
+    <div class="youline"><span class="n" id="youHpPill"></span><div class="bigbar"><i class="you" id="youBar"></i></div></div>
+    <div class="armourlist" id="armourlist"></div>
+    <div class="actions">
+      <button class="actbtn light" id="atkLight"><span class="g" data-g="slash" data-s="26"></span><span class="sr" data-i18n="atkLight"></span><span class="n" id="atkLightSub"></span></button>
+      <button class="actbtn" id="atkHeavy"><span class="g" data-g="hammer" data-s="26"></span><span class="sr" data-i18n="atkHeavy"></span><span class="n" id="atkHeavySub"></span></button>
+      <button class="actbtn guard" id="atkGuard"><span class="g" data-g="aegis" data-s="26"></span><span class="sr" data-i18n="atkGuard"></span><span class="n" id="atkGuardSub"></span></button>
+    </div>
+  </div>
+  <div class="sr" id="log" aria-live="polite" style="top:0;left:0"></div>
+</section>
+
+<section class="view" id="view-repair">
+  <div class="mats" id="mats"></div>
+  <div id="resultSlot"></div>
+  <div id="repairList"></div>
+  <button class="bigbtn" id="backBenchBtn"><span class="g" data-g="needle" data-s="30"></span><span class="sr" data-i18n="backBench"></span></button>
+</section>
+</main>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheetTitle">
+  <header><h2 id="sheetTitle"></h2><button class="iconbtn" id="sheetClose" type="button"><span class="g" data-g="close"></span><span class="sr" data-i18n="close"></span></button></header>
+  <div class="sbox" id="sheetBody" tabindex="0"></div>
+</dialog>
+<script src="https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js?v=1.12.0"></script>
 <script>
 "use strict";
 /* ================= I18N — 繁中 / EN / 日本語 / 한국어 ================= */
 var T={
-zh:{tabBench:"縫甲台",tabBenchSub:"SEWING BENCH",tabDuel:"座艙決鬥",tabDuelSub:"COCKPIT DUEL",tabRepair:"修補坊",tabRepairSub:"REPAIR",
+zh:{tabBench:"縫甲台",tabDuel:"座艙決鬥",tabRepair:"修補坊",info:"說明",close:"關閉",legend:"圖示",logW:"戰況",diffW:"難度",partW:"獸部位",moveW:"獸招",
 benchH:"縫甲台 — 將玉甲片縫入甲格，排金縷回路",benchLede:"撳一個甲格，再撳一塊玉甲片放入去；用 ▲▼ 調金縷穿過嘅次序。金縷次序即係五行次序 — 相生計分，一格都唔呃你。",
 invH:"玉甲片庫存 — 採自共享獸譜",cycleNote:"五行相生：",counterNote:"五行相剋：",cycle:"木 → 火 → 土 → 金 → 水 → 木",counter:"木剋土 ・ 土剋水 ・ 水剋火 ・ 火剋金 ・ 金剋木",
 duelH:"座艙決鬥 — 鐵脊窮奇",duelLede:"第一視覺座艙：撳獸嘅部位嚟瞄準，再出招。破位有賞；你嘅甲件一樣會爛 — 爛咗返修補坊照印價修。",
@@ -503,7 +389,7 @@ logGuard:"你舉甲格擋 — 下下獸擊 −50%。",logWin:"討伐成功！ �
 winT:"討伐成功",loseT:"敗北",winSub:"獸退甲存 — 修好再戰，定換個回路試新鏈？",loseSub:"甲碎唔係終點：照印價修返，返縫甲台重排回路再嚟。",
 turns:"回合",missing:"缺耐久",priceRule:"印價：每缺 10 耐久 = 玉屑×1 + 金縷×1",priceRuleBroken:"；破裂額外 獸甲×1",repairBtn:"縫補",notEnough:"料唔夠",allGood:"全部甲件完好 — 冇嘢要修。出戰啦。",
 aLight:"連斬",aHeavy:"重錘",finale:"壓軸 · 最強甲片"},
-en:{tabBench:"Bench",tabBenchSub:"SEWING",tabDuel:"Duel",tabDuelSub:"COCKPIT",tabRepair:"Repair",tabRepairSub:"WORKSHOP",
+en:{tabBench:"Bench",tabDuel:"Duel",tabRepair:"Repair",info:"Details",close:"Close",legend:"Signs",logW:"Battle log",diffW:"Difficulty",partW:"Beast parts",moveW:"Beast moves",
 benchH:"Sewing Bench — sew jade plates in, order the gold thread",benchLede:"Tap a slot, then tap a plate to sew it in. Use ▲▼ to order the gold-thread circuit — thread order is element order, and every chain point is printed.",
 invH:"Plate stock — harvested from the shared roster",cycleNote:"Generation:",counterNote:"Control:",cycle:"WOOD → FIRE → EARTH → METAL → WATER → WOOD",counter:"WOOD beats EARTH · EARTH beats WATER · WATER beats FIRE · FIRE beats METAL · METAL beats WOOD",
 duelH:"Cockpit Duel — Ironspine Qiongqi",duelLede:"First-person cockpit: tap a beast part to aim, then strike. Breaks pay out; your own armour breaks too — repair it afterwards at the printed cost.",
@@ -524,7 +410,7 @@ logGuard:"You raise your guard — next beast hit −50%.",logWin:"SLAIN! Loot:"
 winT:"VICTORY",loseT:"DEFEAT",winSub:"Beast down, armour standing — repair and go again, or re-thread a new chain.",loseSub:"Broken armour is not the end: repair at printed cost, re-thread, return.",
 turns:"Turns",missing:"Missing",priceRule:"Price: per 10 missing durability = Shards×1 + Thread×1",priceRuleBroken:"; broken adds Hide×1",repairBtn:"REPAIR",notEnough:"No stock",allGood:"All parts intact — nothing to repair. To battle.",
 aLight:"Slash",aHeavy:"Hammer",finale:"FINALE · BEST PIECE"},
-ja:{tabBench:"縫製台",tabBenchSub:"ソーイング",tabDuel:"決闘",tabDuelSub:"コックピット",tabRepair:"修理",tabRepairSub:"リペア",
+ja:{tabBench:"縫製台",tabDuel:"決闘",tabRepair:"修理",info:"説明",close:"閉じる",legend:"記号",logW:"戦況",diffW:"難易度",partW:"獣の部位",moveW:"獣の技",
 benchH:"縫製台 — 玉の甲片を縫い込み、金糸の回路を組む",benchLede:"スロットをタップし、甲片をタップして縫い込む。▲▼で金糸の順序を変える — 糸の順序が五行の順序、そのまま相生ボーナスになる。表示＝計算。",
 invH:"甲片ストック — 共有図鑑より採取",cycleNote:"相生：",counterNote:"相剋：",cycle:"木 → 火 → 土 → 金 → 水 → 木",counter:"木は土に勝ち ・ 土は水に勝ち ・ 水は火に勝ち ・ 火は金に勝ち ・ 金は木に勝つ",
 duelH:"コックピット決闘 — 鉄脊窮奇",duelLede:"一人称コックピット：部位をタップして狙い、攻撃。部位破壊は戦況を変える。自分の甲も壊れる — 戦後は表示価格で修理。",
@@ -545,7 +431,7 @@ logGuard:"防御態勢 — 次の獣撃 −50%。",logWin:"討伐成功！ 戦�
 winT:"討伐成功",loseT:"敗北",winSub:"獣は倒れた — 修理して再戦か、回路を組み直すか。",loseSub:"甲が砕けても終わりじゃない：表示価格で直し、組み直して戻ろう。",
 turns:"ターン",missing:"耐久不足",priceRule:"価格：耐久10不足ごとに 玉屑×1 + 金糸×1",priceRuleBroken:"；破損は 獣甲×1 追加",repairBtn:"修理",notEnough:"材料不足",allGood:"全部位無事 — 修理不要。出撃しよう。",
 aLight:"連斬",aHeavy:"重撃",finale:"目玉 · 最強の甲片"},
-ko:{tabBench:"재봉대",tabBenchSub:"작업대",tabDuel:"결투",tabDuelSub:"콕핏",tabRepair:"수리",tabRepairSub:"공방",
+ko:{tabBench:"재봉대",tabDuel:"결투",tabRepair:"수리",info:"설명",close:"닫기",legend:"기호",logW:"전황",diffW:"난이도",partW:"짐승 부위",moveW:"짐승 기술",
 benchH:"재봉 작업대 — 옥 갑편을 꿰매고 금사 회로를 짜다",benchLede:"슬롯을 누른 뒤 갑편을 눌러 꿰매세요. ▲▼로 금사 순서를 바꾸면 오행 순서가 바뀌고 상생 보너스가 그대로 계산됩니다. 표시 = 계산.",
 invH:"갑편 재고 — 공유 몬스터 도감에서 채취",cycleNote:"오행 상생:",counterNote:"오행 상극:",cycle:"목 → 화 → 토 → 금 → 수 → 목",counter:"목은 토를 이김 · 토는 수를 이김 · 수는 화를 이김 · 화는 금을 이김 · 금은 목을 이김",
 duelH:"콕핏 결투 — 철척궁기",duelLede:"1인칭 콕핏: 몬스터 부위를 눌러 조준하고 공격하세요. 부위 파괴는 전황을 바꿉니다. 내 갑옷도 부서집니다 — 전투 후 표시 가격으로 수리하세요.",
@@ -572,20 +458,56 @@ var ELG={wood:"木",fire:"火",earth:"土",metal:"金",water:"水"};
 function t(k){ var d=T[S.lang]||T.zh; return d[k]!=null?d[k]:(T.zh[k]!=null?T.zh[k]:k); }
 function tf(k,m){ var s=t(k); for(var x in m) s=s.split("{"+x+"}").join(m[x]); return s; }
 
+/* ================= GLYPHS (icon law, conv-1771) =================
+   Default surfaces show icon + number only. Every shape comes from the shared Dawn Glyph Lib, never from here;
+   the words sit beside it in .sr (screen readers, tests) and in the detail sheet. */
+var ELEM={wood:"elem-wood",fire:"elem-fire",earth:"elem-earth",metal:"elem-metal",water:"elem-water"};
+var SLOTG=["helm","cuirass","arm-l","arm-r","core"], PARTG=["horn","spine","talon"], DIFFN={normal:1,hard:2,hell:3};
+var MATG={shard:"jade",thread:"thread",hide:"hide"}, MATW={shard:"matShard",thread:"matThread",hide:"matHide"}, MATC={shard:"jade",thread:"gold",hide:""};
+/* the word each sign stands for: legend of the details, and what shows if the shared lib is blocked */
+var GW={needle:"tabBench","act-fight":"tabDuel",repair:"repairBtn",info:"info",close:"close",jade:"matShard",thread:"matThread",hide:"matHide",
+  aegis:"def",heart:"dur","ring-gen":"loop",slash:"atkLight",hammer:"atkHeavy",time:"turn","hp-ko":"broken",victory:"winT",beast:"diffW",qiongqi:"beastName",crit:"logCrit",retry:"restart"};
+var GX={plate:function(){ return SEG.plates[S.lang]; },cuirass:function(){ return sname(1); },play:function(){ return "▶"; },check:function(){ return "✓"; },
+  helm:function(){ return sname(0); },"arm-l":function(){ return sname(2); },"arm-r":function(){ return sname(3); },core:function(){ return sname(4); },
+  horn:function(){ return partName(0); },spine:function(){ return partName(1); },talon:function(){ return partName(2); }};
+["bite","claw","tackle"].forEach(function(id){ GX[id]=function(){ var m=MOVES.filter(function(v){ return v.g===id; })[0]; return m.name[S.lang]||m.name.zh; }; });
+["tengu","neko","kappa","oni","tamamo"].forEach(function(id){ GX[id]=function(){ return PLATES.filter(function(p){ return p.mon===id; })[0].src.split(" ")[0]; }; });
+var DG=window.DawnGlyph||null;
+function gword(id){ for(var e in ELEM) if(ELEM[e]===id) return ELG[e]; return GX[id]?GX[id]():t(GW[id]||id); }
+(function(){
+  var ids=Object.keys(GW).concat(Object.keys(GX)); for(var e in ELEM) ids.push(ELEM[e]);
+  if(DG) DG.mountSprite(ids.filter(function(i){ return DG.has(i); }));
+  /* a blocked or stale lib must not blank the game: say it in the console and show the word instead */
+  var miss=ids.filter(function(i){ return !DG||!DG.has(i); });
+  if(miss.length&&window.console) console.warn("[goldenseam] shared Dawn Glyph Lib has no "+miss.join(", ")+"; showing words");
+})();
+function glyph(id,size,cls){ return DG&&DG.has(id)?DG.use(id,{size:size||18,cls:cls||""}):'<span class="'+(cls||"")+'" aria-hidden="true">'+gword(id)+'</span>'; }
+function sr(w){ return '<span class="sr">'+w+' </span>'; }
+/* one sign with its number: ic("aegis",18,"def") */
+function ic(id,v,w,cls,size){ return '<span class="n '+(cls||"")+'">'+(w?sr(w):"")+glyph(id,size||16)+v+'</span>'; }
+function mat(k,v,cls,size){ return ic(MATG[k],v,t(MATW[k]),MATC[k]+" "+(cls||""),size); }
+function paws(k,size){ var h=""; for(var i=0;i<DIFFN[k];i++) h+=glyph("beast",size||12); return '<span class="paws">'+h+'</span>'; }
+function tile(p,size,ko){
+  if(!p) return '<span class="tile empty">'+glyph("needle",18)+'</span>';
+  return '<span class="tile tier-'+p.tier+'"><span class="el-'+p.el+'">'+glyph(ELEM[p.el],size||22)+'</span><span class="src">'+glyph(p.mon,13)+'</span>'+(ko?'<span class="ko">'+glyph("hp-ko",12)+'</span>':"")+'</span>';
+}
+function plateWords(p){ return pname(p)+" "+ELN[p.el][S.lang]+" "+t(p.tier==="high"?"tierHigh":"tierLow"); }
+function fillGlyphs(){ document.querySelectorAll(".g[data-g]").forEach(function(e){ e.innerHTML=glyph(e.getAttribute("data-g"),+e.getAttribute("data-s")||24); }); }
+
 /* ================= DATA ================= */
 var GEN={wood:"fire",fire:"earth",earth:"metal",metal:"water",water:"wood"};
 var CTL={wood:"earth",earth:"water",water:"fire",fire:"metal",metal:"wood"};
 var PLATES=[
- {id:"p-wood-j",el:"wood",def:18,tier:"high",src:"天狗 テング",name:{zh:"翠玉・承木",en:"Verdant Jade · Wood",ja:"翠玉・承木",ko:"취옥·승목"},one:{zh:"木氣護體，受擊唔易裂。",en:"Wood ki guards the body; slow to crack.",ja:"木の気が体を守り、割れにくい。",ko:"목기가 몸을 지켜 잘 깨지지 않는다."}},
- {id:"p-fire-j",el:"fire",def:19,tier:"high",src:"化貓 バケネコ",name:{zh:"緋玉・燃火",en:"Scarlet Jade · Fire",ja:"緋玉・燃火",ko:"비옥·연화"},one:{zh:"火氣攻心，重錘更入肉。",en:"Fire ki feeds the heavy hammer.",ja:"火の気で重撃が深く入る。",ko:"화기가 중추를 더 깊이 파고든다."}},
- {id:"p-earth-j",el:"earth",def:21,tier:"high",src:"河童 カッパ",name:{zh:"琥玉・鎮土",en:"Amber Jade · Earth",ja:"琥玉・鎮土",ko:"호옥·진토"},one:{zh:"土氣沉穩，企得最穩嗰塊。",en:"Earth ki — the steadiest plate here.",ja:"土の気で最も安定する一枚。",ko:"토기가 침착해 가장 안정적인 한 장."}},
- {id:"p-metal-j",el:"metal",def:20,tier:"high",src:"鬼 オニ",name:{zh:"鎏金・斷金",en:"Gilt Jade · Metal",ja:"鎏金・断金",ko:"유금·단금"},one:{zh:"金氣破甲，專剋厚甲獸。",en:"Metal ki pierces thick beast armour.",ja:"金の気は厚い甲を貫く。",ko:"금기가 두꺼운 갑을 꿰뚫는다."}},
- {id:"p-water-j",el:"water",def:18,tier:"high",src:"玉藻前 タマモ",name:{zh:"滄玉・流水",en:"Deep Jade · Water",ja:"滄玉・流水",ko:"창옥·유수"},one:{zh:"水氣卸力，格擋慳一半。",en:"Water ki sheds force; guards cost half.",ja:"水の気で力を流し、防御が軽い。",ko:"수기가 힘을 흘려 방어가 가볍다."}},
- {id:"p-wood-c",el:"wood",def:10,tier:"low",src:"化貓 バケネコ",name:{zh:"粗木甲片",en:"Rough Wood Plate",ja:"粗木の甲片",ko:"거친 목편"},one:{zh:"平料木片，勝在夠輕。",en:"Plain wood — light if nothing else.",ja:"粗い木だが軽い。",ko:"거친 나무지만 가볍다."}},
- {id:"p-fire-c",el:"fire",def:11,tier:"low",src:"鬼 オニ",name:{zh:"焦鐵火片",en:"Scorched Iron Plate",ja:"焦鉄の火片",ko:"탄 철편"},one:{zh:"燒過嘅鐵，火氣得個殼。",en:"Burnt iron; fire in name only.",ja:"焼けた鉄、火は形だけ。",ko:"탄 철, 화기는 이름뿐."}},
- {id:"p-earth-c",el:"earth",def:13,tier:"low",src:"河童 カッパ",name:{zh:"岩石土片",en:"Rock Plate",ja:"岩石の土片",ko:"암석편"},one:{zh:"成塊石咁重，擋得幾下。",en:"A slab of rock; takes a few hits.",ja:"岩の塊、数発は耐える。",ko:"바위 덩어리, 몇 방은 버틴다."}},
- {id:"p-metal-c",el:"metal",def:12,tier:"low",src:"天狗 テング",name:{zh:"粗鐵金片",en:"Rough Iron Plate",ja:"粗鉄の金片",ko:"거친 철편"},one:{zh:"粗鐵一片，金氣勉強。",en:"Crude iron with a hint of metal ki.",ja:"粗鉄、金の気はわずか。",ko:"거친 철, 금기는 약간."}},
- {id:"p-water-c",el:"water",def:11,tier:"low",src:"玉藻前 タマモ",name:{zh:"寒鐵水片",en:"Cold Iron Plate",ja:"寒鉄の水片",ko:"한철편"},one:{zh:"凍鐵滲水氣，聊勝於無。",en:"Cold iron seeping water ki; better than bare.",ja:"冷たい鉄に水の気、ないよりまし。",ko:"찬 철에 수기, 없는 것보단 낫다."}}
+ {id:"p-wood-j",el:"wood",def:18,tier:"high",mon:"tengu",src:"天狗 テング",name:{zh:"翠玉・承木",en:"Verdant Jade · Wood",ja:"翠玉・承木",ko:"취옥·승목"},one:{zh:"木氣護體，受擊唔易裂。",en:"Wood ki guards the body; slow to crack.",ja:"木の気が体を守り、割れにくい。",ko:"목기가 몸을 지켜 잘 깨지지 않는다."}},
+ {id:"p-fire-j",el:"fire",def:19,tier:"high",mon:"neko",src:"化貓 バケネコ",name:{zh:"緋玉・燃火",en:"Scarlet Jade · Fire",ja:"緋玉・燃火",ko:"비옥·연화"},one:{zh:"火氣攻心，重錘更入肉。",en:"Fire ki feeds the heavy hammer.",ja:"火の気で重撃が深く入る。",ko:"화기가 중추를 더 깊이 파고든다."}},
+ {id:"p-earth-j",el:"earth",def:21,tier:"high",mon:"kappa",src:"河童 カッパ",name:{zh:"琥玉・鎮土",en:"Amber Jade · Earth",ja:"琥玉・鎮土",ko:"호옥·진토"},one:{zh:"土氣沉穩，企得最穩嗰塊。",en:"Earth ki — the steadiest plate here.",ja:"土の気で最も安定する一枚。",ko:"토기가 침착해 가장 안정적인 한 장."}},
+ {id:"p-metal-j",el:"metal",def:20,tier:"high",mon:"oni",src:"鬼 オニ",name:{zh:"鎏金・斷金",en:"Gilt Jade · Metal",ja:"鎏金・断金",ko:"유금·단금"},one:{zh:"金氣破甲，專剋厚甲獸。",en:"Metal ki pierces thick beast armour.",ja:"金の気は厚い甲を貫く。",ko:"금기가 두꺼운 갑을 꿰뚫는다."}},
+ {id:"p-water-j",el:"water",def:18,tier:"high",mon:"tamamo",src:"玉藻前 タマモ",name:{zh:"滄玉・流水",en:"Deep Jade · Water",ja:"滄玉・流水",ko:"창옥·유수"},one:{zh:"水氣卸力，格擋慳一半。",en:"Water ki sheds force; guards cost half.",ja:"水の気で力を流し、防御が軽い。",ko:"수기가 힘을 흘려 방어가 가볍다."}},
+ {id:"p-wood-c",el:"wood",def:10,tier:"low",mon:"neko",src:"化貓 バケネコ",name:{zh:"粗木甲片",en:"Rough Wood Plate",ja:"粗木の甲片",ko:"거친 목편"},one:{zh:"平料木片，勝在夠輕。",en:"Plain wood — light if nothing else.",ja:"粗い木だが軽い。",ko:"거친 나무지만 가볍다."}},
+ {id:"p-fire-c",el:"fire",def:11,tier:"low",mon:"oni",src:"鬼 オニ",name:{zh:"焦鐵火片",en:"Scorched Iron Plate",ja:"焦鉄の火片",ko:"탄 철편"},one:{zh:"燒過嘅鐵，火氣得個殼。",en:"Burnt iron; fire in name only.",ja:"焼けた鉄、火は形だけ。",ko:"탄 철, 화기는 이름뿐."}},
+ {id:"p-earth-c",el:"earth",def:13,tier:"low",mon:"kappa",src:"河童 カッパ",name:{zh:"岩石土片",en:"Rock Plate",ja:"岩石の土片",ko:"암석편"},one:{zh:"成塊石咁重，擋得幾下。",en:"A slab of rock; takes a few hits.",ja:"岩の塊、数発は耐える。",ko:"바위 덩어리, 몇 방은 버틴다."}},
+ {id:"p-metal-c",el:"metal",def:12,tier:"low",mon:"tengu",src:"天狗 テング",name:{zh:"粗鐵金片",en:"Rough Iron Plate",ja:"粗鉄の金片",ko:"거친 철편"},one:{zh:"粗鐵一片，金氣勉強。",en:"Crude iron with a hint of metal ki.",ja:"粗鉄、金の気はわずか。",ko:"거친 철, 금기는 약간."}},
+ {id:"p-water-c",el:"water",def:11,tier:"low",mon:"tamamo",src:"玉藻前 タマモ",name:{zh:"寒鐵水片",en:"Cold Iron Plate",ja:"寒鉄の水片",ko:"한철편"},one:{zh:"凍鐵滲水氣，聊勝於無。",en:"Cold iron seeping water ki; better than bare.",ja:"冷たい鉄に水の気、ないよりまし。",ko:"찬 철에 수기, 없는 것보단 낫다."}}
 ];
 var SLOT_DEFS=[
  {key:"helm",name:{zh:"兜",en:"HELM",ja:"兜",ko:"투구"},sub:"HELM"},
@@ -694,9 +616,8 @@ var SFX={ sew:function(){ blip(660,.07,"square",.08); setTimeout(function(){blip
 /* ================= LANG ================= */
 function applyLang(){
   document.querySelectorAll("[data-i18n]").forEach(function(el){ el.textContent=t(el.getAttribute("data-i18n")); });
-  document.getElementById("cycleText").textContent=t("cycle");
-  document.getElementById("counterText").textContent=t("counter");
-  document.getElementById("beastName").innerHTML=t("beastName")+' <span style="font-family:var(--font-disp);color:var(--danger)">キョウキ</span>';
+  fillGlyphs();
+  document.getElementById("beastName").textContent=t("beastName");
   document.getElementById("langSel").value=S.lang;
   document.documentElement.lang=(S.lang==="zh"?"zh-Hant":S.lang);
   if(window.__segUpdate) window.__segUpdate();
@@ -706,15 +627,13 @@ function applyLang(){
   renderMats(); renderBench();
   if(S.beast) renderDuel();
   renderRepair();
+  if(window.__sheetUpdate) window.__sheetUpdate();
 }
 function setLang(l){ S.lang=l; try{ localStorage.setItem("jlyj-lang",l); }catch(e){} applyLang(); }
 
 /* ================= RENDER: mats ================= */
 function renderMats(){
-  document.getElementById("mats").innerHTML=
-   '<span class="pill jade">'+t("matShard")+' <b>'+S.mats.shard+'</b></span>'+
-   '<span class="pill gold">'+t("matThread")+' <b>'+S.mats.thread+'</b></span>'+
-   '<span class="pill">'+t("matHide")+' <b>'+S.mats.hide+'</b></span>';
+  document.getElementById("mats").innerHTML=["shard","thread","hide"].map(function(k){ return mat(k,S.mats[k],"",22); }).join("");
 }
 
 /* ================= RENDER: bench ================= */
@@ -730,19 +649,11 @@ function renderBench(){
     var p=S.slots[idx]?plateById(S.slots[idx]):null;
     var max=slotMaxHp(idx), cur=S.hp[idx]==null?max:S.hp[idx];
     var broken=p&&cur<=0, cracked=p&&!broken&&cur<max;
-    var body;
-    if(p){
-      body='<div class="splate">'+pname(p)+(cracked?' <span class="cracks">≋✕≋</span>':"")+'</div><div class="spills">'+
-        '<span class="pill small el-'+p.el+'">'+ELN[p.el][S.lang]+'</span>'+
-        '<span class="pill small jade">'+t("def")+' '+p.def+'</span>'+
-        '<span class="pill small '+(p.tier==="high"?"gold":"")+'">'+t(p.tier==="high"?"tierHigh":"tierLow")+'</span>'+
-        (broken?'<span class="pill small danger">'+t("broken")+'</span>':"")+'</div>'+
-        '<div class="hpbar"><i class="'+(cur<max*.35?"low":"")+'" style="width:'+(max?Math.round(cur/max*100):0)+'%"></i></div>';
-    } else body='<div class="sempty">'+t("empty")+'</div>';
+    var def=p?ic("aegis",p.def,t("def"),"",15):"";
     row.innerHTML=rail+'<div class="slot'+(S.selected===idx?" selected":"")+(broken?" broken":"")+(cracked?" cracked":"")+'" data-srow="'+idx+'">'+
-      '<button class="slotmain" data-slot="'+idx+'"><span class="sname">'+sname(idx)+'<br><span style="font-family:var(--font-mono);font-size:9px;color:var(--ink-faint)">'+sd.sub+'</span></span>'+
-      '<span class="sbody">'+body+'</span></button>'+
-      '<span class="swap"><button data-move="-1" data-idx="'+idx+'" aria-label="▲">▲</button><button data-move="1" data-idx="'+idx+'" aria-label="▼">▼</button></span></div>';
+      '<button class="slotmain" data-slot="'+idx+'"'+(p?' data-plate="'+p.id+'"':"")+' aria-pressed="'+(S.selected===idx)+'">'+sr(sname(idx)+" "+(p?plateWords(p)+" "+t("dur")+" "+cur+"/"+max+(broken?" "+t("broken"):""):t("empty")))+
+      glyph(SLOTG[idx],24)+tile(p,22,broken)+(p?'<span class="sbody">'+def+'<span class="hpbar"><i class="'+(cur<max*.35?"low":"")+'" style="width:'+(max?Math.round(cur/max*100):0)+'%"></i></span></span>':"")+'</button>'+
+      '<span class="swap"><button data-move="-1" data-idx="'+idx+'" aria-label="'+sname(idx)+' ▲"'+(idx===0?" disabled":"")+'>▲</button><button data-move="1" data-idx="'+idx+'" aria-label="'+sname(idx)+' ▼"'+(idx===4?" disabled":"")+'>▼</button></span></div>';
     slotsEl.appendChild(row);
   });
   slotsEl.querySelectorAll(".slotmain").forEach(function(b){ b.addEventListener("click",function(){ S.selected=parseInt(b.getAttribute("data-slot"),10); renderBench(); }); });
@@ -755,29 +666,28 @@ function renderBench(){
   var ceremony=(!benchCeremonyDone&&S.slots.join(",")!==benchInitSig&&c.filled===5);
   if(ceremony) benchCeremonyDone=true;
   if(ceremony){ slotsEl.querySelectorAll(".slot").forEach(function(sl,i){ sl.classList.add("ceremony-pop"); sl.style.animationDelay=(i*0.1)+"s"; }); }
-  if(lastSewn>=0){ var sr=slotsEl.querySelector('[data-srow="'+lastSewn+'"]');
-    if(sr){ sr.classList.add("sewing");
-      var rail=sr.parentNode.querySelector(".thread-rail");
+  if(lastSewn>=0){ var sewn=slotsEl.querySelector('[data-srow="'+lastSewn+'"]');
+    if(sewn){ sewn.classList.add("sewing");
+      var rail=sewn.parentNode.querySelector(".thread-rail");
       if(rail){ var tp=document.createElement("span"); tp.className="threadpulse"; rail.appendChild(tp); setTimeout(function(){ tp.remove(); },600); } }
     lastSewn=-1; }
   var cv=document.getElementById("chainviz"); cv.innerHTML="";
   for(var i=0;i<5;i++){
     var id=S.slots[i]; var n=document.createElement("span"); n.className="node"; n.style.animationDelay=(i*0.13)+"s";
-    if(id){ var pp=plateById(id); n.textContent=ELG[pp.el]; n.classList.add("el-"+pp.el); n.style.borderColor="currentColor"; }
-    else n.textContent="・";
+    if(id){ var pp=plateById(id); n.innerHTML=sr(ELG[pp.el])+glyph(ELEM[pp.el],20); n.classList.add("el-"+pp.el); }
+    else n.classList.add("none");
     cv.appendChild(n);
     if(i<4){ var a=document.createElement("span"); a.className="arr"; a.style.animationDelay=(i*0.13+0.06)+"s";
       var e1=S.slots[i]?plateById(S.slots[i]).el:null, e2=S.slots[i+1]?plateById(S.slots[i+1]).el:null;
-      if(e1&&e2){ if(e1===e2){ a.textContent="＝"; a.classList.add("mid"); a.title=tf("sameT",{n:SAME_BONUS}); }
-        else if(GEN[e1]===e2){ a.textContent="▶"; a.classList.add("good"); a.title=tf("genT",{n:GEN_BONUS}); }
-        else if(CTL[e1]===e2){ a.textContent="✕"; a.classList.add("bad"); a.title=tf("ctlT",{n:CTL_PENALTY}); }
+      if(e1&&e2){ if(e1===e2){ a.textContent="＝"; a.classList.add("mid"); a.title=tf("sameT",{n:SAME_BONUS}); a.setAttribute("data-n","+"+SAME_BONUS); }
+        else if(GEN[e1]===e2){ a.textContent="▶"; a.classList.add("good"); a.title=tf("genT",{n:GEN_BONUS}); a.setAttribute("data-n","+"+GEN_BONUS); }
+        else if(CTL[e1]===e2){ a.textContent="✕"; a.classList.add("bad"); a.title=tf("ctlT",{n:CTL_PENALTY}); a.setAttribute("data-n","−"+CTL_PENALTY); }
         else { a.textContent="→"; a.classList.add("mid"); } }
       else a.textContent="→";
       cv.appendChild(a); }
   }
   if(c.gens>0){ cv.classList.remove("flow"); void cv.offsetWidth; cv.classList.add("flow");
     /* element-coloured light flows node to node along the generating links */
-    cv.style.position="relative";
     var ELCOL={wood:"#4caf6d",fire:"#e4573d",earth:"#c98f2e",metal:"#d9a521",water:"#3d9be4"};
     var nodes=cv.querySelectorAll(".node");
     for(var fi=0;fi<4;fi++){
@@ -802,28 +712,20 @@ function renderBench(){
     var bf=vb.querySelector(".benchflash"); if(!bf){ bf=document.createElement("div"); bf.className="benchflash"; vb.appendChild(bf); }
     bf.classList.remove("on"); void bf.offsetWidth; bf.classList.add("on");
     var from2=window.__pt||0, to2=c.total, t02=Date.now();
-    (function step(){ var k=Math.min(1,(Date.now()-t02)/650); var be=document.querySelector("#totalbox .big"); if(be) be.textContent=Math.round(from2+(to2-from2)*k); if(k<1) requestAnimationFrame(step); })();
+    (function step(){ var k=Math.min(1,(Date.now()-t02)/650); var be=document.querySelector("#totalbox .big b"); if(be) be.textContent=Math.round(from2+(to2-from2)*k); if(k<1) requestAnimationFrame(step); })();
   }
   window.__pf=c.filled; window.__pt=c.total;
-  document.getElementById("totalbox").innerHTML=
-    '<span class="lbl">'+t("total")+'</span><span class="big">'+c.total+'</span>'+
-    '<span class="pill">'+t("base")+' '+c.base+'</span>'+
-    '<span class="pill jade">'+t("gen")+' ×'+c.gens+' +'+(c.gens*GEN_BONUS)+'</span>'+
-    (c.ctls?'<span class="pill danger">'+t("ctl")+' ×'+c.ctls+' −'+(c.ctls*CTL_PENALTY)+'</span>':"")+
-    (c.sames?'<span class="pill">'+t("same")+' ×'+c.sames+' +'+(c.sames*SAME_BONUS)+'</span>':"")+
-    (c.loop?'<span class="pill gold">'+t("loop")+' +'+LOOP_BONUS+'</span>':"")+
-    '<span class="pill gold">'+t("reso")+' +'+c.resonance+' '+t("resoDmg")+'</span>';
-  document.getElementById("formula").innerHTML=tf("formula",{g:GEN_BONUS,c:CTL_PENALTY,s:SAME_BONUS,l:LOOP_BONUS,f:c.filled});
+  document.getElementById("totalbox").innerHTML=ic("aegis","<b>"+c.total+"</b>",t("total"),"big",24)+
+    ic("act-fight","+"+c.resonance,t("reso")+" "+t("resoDmg"),"",18)+(c.loop?ic("ring-gen","+"+LOOP_BONUS,t("loop"),"gold",18):"");
   var btn=document.getElementById("toDuelBtn");
   btn.disabled=c.filled<3;
-  btn.textContent=c.filled<3?tf("toDuelNeed",{f:c.filled}):t("toDuel");
+  btn.innerHTML=c.filled<3?sr(tf("toDuelNeed",{f:c.filled}))+'<span class="n" aria-hidden="true">'+glyph("needle",26)+c.filled+"/3</span>":sr(t("toDuel"))+glyph("act-fight",34);
   var pl=document.getElementById("plates"); pl.innerHTML="";
   PLATES.forEach(function(p){
     var used=S.slots.indexOf(p.id)>=0;
     var b=document.createElement("button"); b.className="plate tier-"+p.tier+(used?" placed":"");
-    b.innerHTML='<span class="tierlbl">'+t(p.tier==="high"?"tierHigh":"tierLow")+'</span><span class="pname">'+pname(p)+'</span><span class="pone">'+pone(p)+'</span>'+
-      '<span class="prow"><span class="pill small el-'+p.el+'">'+ELN[p.el][S.lang]+'</span><span class="pill small jade">'+t("def")+' '+p.def+'</span><span class="pill small">'+t("dur")+' '+(p.def*2)+'</span></span>'+
-      '<span class="src">'+t("from")+' '+p.src+'</span>';
+    b.setAttribute("data-plate",p.id);
+    b.innerHTML=sr(plateWords(p))+tile(p,30)+ic("aegis",p.def,t("def"));
     b.addEventListener("click",function(){
       S.slots[S.selected]=p.id; S.hp[S.selected]=slotMaxHp(S.selected);
       lastSewn=S.selected; SFX.sew();
@@ -846,6 +748,7 @@ var DIFFS={
  hard:  {hp:300,atk:19,part:1.2,floor:6, loot:1.5,name:{zh:"猛獸",en:"Feral",ja:"猛獣",ko:"맹수"}},
  hell:  {hp:380,atk:23,part:1.4,floor:9, loot:2,  name:{zh:"地獄",en:"Hell",ja:"地獄",ko:"지옥"}}
 };
+/* hp / atk of the chosen tier are printed on its button */
 var DIFF_KEY="jlyj-diff-v1", DIFF="normal";
 try{ var _d=localStorage.getItem(DIFF_KEY); if(_d&&DIFFS[_d]) DIFF=_d; }catch(e){}
 function diff(){ return DIFFS[DIFF]||DIFFS.normal; }
@@ -855,7 +758,7 @@ function renderDiff(){
   document.querySelectorAll("#diffseg button").forEach(function(b){
     var k=b.getAttribute("data-diff"), d=DIFFS[k];
     b.setAttribute("aria-checked", k===DIFF?"true":"false");
-    b.innerHTML=diffName(k)+'<small>HP '+d.hp+'</small><small>ATK '+d.atk+'</small>';
+    b.innerHTML=paws(k)+ic("heart",d.hp,"","",11)+ic("act-fight",d.atk,"","",11);
     b.setAttribute("aria-label",diffName(k)+" — HP "+d.hp+", ATK "+d.atk);
   });
 }
@@ -877,10 +780,10 @@ var PART_DEFS=[
  {key:"claw",jp:"ツメ",max:50,name:{zh:"前爪",en:"Foreclaw",ja:"前爪",ko:"앞발톱"},note:{zh:"破爪：獸攻 −4",en:"Claw broken: beast ATK −4",ja:"爪破壊：獣の攻撃 −4",ko:"발톱 파괴: 짐승 공격 −4"}}
 ];
 var MOVES=[
- {jp:"カミツキ",dmg:0,name:{zh:"撕咬",en:"Bite",ja:"噛みつき",ko:"물기"}},
- {jp:"ツノ",dmg:6,part:"horn",name:{zh:"角撞",en:"Horn Ram",ja:"角突き",ko:"뿔 박치기"}},
- {jp:"ヒッカキ",dmg:-3,part:"claw",name:{zh:"爪擊",en:"Rake",ja:"引っかき",ko:"할퀴기"}},
- {jp:"タックル",dmg:2,name:{zh:"衝撞",en:"Tackle",ja:"タックル",ko:"돌진"}}
+ {jp:"カミツキ",g:"bite",dmg:0,name:{zh:"撕咬",en:"Bite",ja:"噛みつき",ko:"물기"}},
+ {jp:"ツノ",g:"horn",dmg:6,part:"horn",name:{zh:"角撞",en:"Horn Ram",ja:"角突き",ko:"뿔 박치기"}},
+ {jp:"ヒッカキ",g:"claw",dmg:-3,part:"claw",name:{zh:"爪擊",en:"Rake",ja:"引っかき",ko:"할퀴기"}},
+ {jp:"タックル",g:"tackle",dmg:2,name:{zh:"衝撞",en:"Tackle",ja:"タックル",ko:"돌진"}}
 ];
 function newBeast(){
   var D=diff();
@@ -908,12 +811,12 @@ function startDuel(){
   if(window.__coachUpdate) window.__coachUpdate();
 }
 function logLine(txt,cls){ var el=document.getElementById("log"); var d=document.createElement("div"); if(cls) d.className=cls; d.innerHTML=txt; el.appendChild(d); el.scrollTop=el.scrollHeight; }
-/* impact words stay Japanese in every language — the onomatopoeia layer */
-function pop(txt,x,y,color,size,rot){ var host=document.getElementById("pops"); var s=document.createElement("span"); s.className="pop";
-  s.textContent=txt; s.style.left=x+"%"; s.style.top=y+"%"; s.style.color=color||"#ffd34d"; s.style.fontSize=(size||44)+"px";
+/* the sign of what just happened, thrown at the point of impact (sign + number, no onomatopoeia: conv-1771) */
+function pop(id,x,y,color,size,rot){ var host=document.getElementById("pops"); var s=document.createElement("span"); s.className="pop";
+  s.innerHTML=glyph(id,size||44); s.style.left=x+"%"; s.style.top=y+"%"; s.style.color=color||"#ffd34d";
   s.style.setProperty("--rot",(rot||-6)+"deg"); host.appendChild(s); setTimeout(function(){s.remove()},820); }
 function dmgPop(txt,x,y,color){ var host=document.getElementById("pops"); var s=document.createElement("span"); s.className="dmgnum";
-  s.textContent=txt; s.style.left=x+"%"; s.style.top=y+"%"; s.style.color=color||"#fff"; s.style.fontSize="22px";
+  s.textContent=txt; s.style.left=x+"%"; s.style.top=y+"%"; s.style.color=color||"#fff"; s.style.fontSize="26px";
   host.appendChild(s); setTimeout(function(){s.remove()},720); }
 /* sparks & debris burst at a cockpit-relative point */
 function sparks(x,y,n,cols,chunks){
@@ -945,48 +848,49 @@ function lunge(){ var c=document.getElementById("cockpit"); c.classList.remove("
 function flashFreeze(heavy){ var f=document.getElementById("flash"); f.classList.remove("on"); void f.offsetWidth; f.classList.add("on");
   if(heavy){ var z=document.getElementById("freeze"); z.classList.add("on"); setTimeout(function(){ z.classList.remove("on"); },heavy); } }
 function alarm(){ var a=document.getElementById("alarm"); if(!a) return; a.classList.remove("on"); void a.offsetWidth; a.classList.add("on"); SFX.alarm(); }
+function printedHit(base){ return Math.round((base+computeArmour().resonance)*(S.beast&&S.beast.parts[1].broken?1.3:1)); }
 function renderDuel(){
   var B=S.beast; if(!B) return;
-  var c=computeArmour();
-  document.getElementById("beastHpPill").textContent="HP "+Math.max(0,B.hp)+" / "+B.maxHp;
+  function set(id,h){ document.getElementById(id).innerHTML=h; }
+  set("beastHpPill",sr("HP")+glyph("heart",14)+Math.max(0,B.hp)+"/"+B.maxHp);
   document.getElementById("beastBar").style.width=Math.max(0,B.hp/B.maxHp*100)+"%";
   var yt=youTotalHp();
-  document.getElementById("youHpPill").textContent=t("youPill")+" "+yt.cur+" / "+yt.max;
+  set("youHpPill",sr(t("yourArmour")+" "+t("dur"))+glyph("heart",14)+yt.cur+"/"+yt.max);
   document.getElementById("youBar").style.width=(yt.max?yt.cur/yt.max*100:0)+"%";
   document.getElementById("cockpit").classList.toggle("critical", yt.max>0 && yt.cur/yt.max<0.3 && !S.duelOver);
-  document.getElementById("hudtop").innerHTML='<span class="pill gold">'+t("total")+' '+c.total+'</span><span class="pill jade">'+t("reso")+' +'+c.resonance+'</span><span class="pill">'+t("turn")+' '+(S.turn+1)+'</span>';
-  var dt=document.getElementById("duelTier"); dt.textContent=diffName(B.tier); dt.className="pill"+(B.tier==="hell"?" danger":" gold");
+  set("duelTier",sr(diffName(B.tier))+paws(B.tier,13));
   var pc=document.getElementById("partchips"); pc.innerHTML="";
   B.parts.forEach(function(pt,i){
     var b=document.createElement("button");
     b.className="partchip"+(S.targetPart===i?" targeted":"")+(pt.broken?" brokenp":"");
-    b.innerHTML='<span style="font-family:var(--font-disp)">'+pt.jp+'</span> '+partName(i)+
-      ' <span class="mini-hp"><i style="width:'+(pt.max?Math.max(0,pt.hp/pt.max*100):0)+'%"></i></span>'+
-      ' <span class="pill small">'+(pt.broken?t("brokenShort"):pt.hp+"/"+pt.max)+'</span>';
+    b.setAttribute("aria-pressed",S.targetPart===i); b.setAttribute("data-part",i);
+    b.innerHTML=sr(partName(i)+(pt.broken?" "+t("brokenShort"):""))+'<span class="n">'+glyph(PARTG[i],13)+(pt.broken?glyph("hp-ko",12):pt.hp)+'</span>';
     b.addEventListener("click",function(){ S.targetPart=i; renderDuel(); drawStage(); if(window.__coach) window.__coach("aim"); });
     pc.appendChild(b);
   });
+  placeParts();
   var al=document.getElementById("armourlist"); al.innerHTML="";
   SLOT_DEFS.forEach(function(sd,i){
     if(!S.slots[i]) return;
     var mx=slotMaxHp(i), cur=S.hp[i]==null?mx:S.hp[i];
-    var row=document.createElement("div"); row.className="armourrow"+(cur<=0?" broken":"");
-    row.innerHTML='<span class="an">'+sname(i)+'</span><span class="hpbar"><i class="'+(cur<mx*.35?"low":"")+'" style="width:'+(mx?cur/mx*100:0)+'%"></i></span>'+
-      (cur>0&&cur<mx?'<span class="cracks">≋✕≋</span>':"")+
-      '<span class="pill small '+(cur<=0?"danger":"")+'">'+cur+" / "+mx+(cur<=0?" "+t("broken"):"")+'</span>';
+    var row=document.createElement("div"); row.className="armourrow"+(cur<=0?" broken":""); row.setAttribute("data-a",i);
+    row.innerHTML='<span class="n">'+sr(sname(i)+(cur<=0?" "+t("broken"):""))+glyph(SLOTG[i],15)+(cur<=0?glyph("hp-ko",13):cur)+'</span>'+
+      '<span class="hpbar"><i class="'+(cur<mx*.35?"low":"")+'" style="width:'+(mx?cur/mx*100:0)+'%"></i></span>';
     al.appendChild(row);
   });
-  var vuln=B.parts[1].broken?t("vulnNote"):"";
-  document.getElementById("atkLightSub").textContent=tf("lightSub",{d:LIGHT_DMG+c.resonance});
-  document.getElementById("atkHeavySub").textContent=tf("heavySub",{d:HEAVY_DMG+c.resonance})+vuln;
-  document.getElementById("atkGuardSub").textContent=t("guardSub");
+  /* printed = dealt: a broken spine adds 30% to both attacks */
+  var hit=printedHit, note=B.parts[1].broken?sr(t("vulnNote")):"";
+  set("atkLightSub",hit(LIGHT_DMG)+note);
+  set("atkHeavySub",(S.heavyCd>0?sr(tf("heavySub",{d:hit(HEAVY_DMG)}))+glyph("time",16)+S.heavyCd:hit(HEAVY_DMG))+note);
+  set("atkGuardSub","−"+Math.round(GUARD_CUT*100)+"%");
   document.getElementById("atkLight").disabled=S.duelOver;
   document.getElementById("atkHeavy").disabled=S.duelOver||S.heavyCd>0;
   document.getElementById("atkGuard").disabled=S.duelOver;
   var inten=document.getElementById("intent");
   if(B.intent&&!S.duelOver){
-    inten.style.display="block"; inten.className="intent"+(S.guarding?" safe":"");
-    inten.innerHTML=t("intentLbl")+': <b>'+B.intent.jp+'</b> '+(B.intent.name[S.lang]||B.intent.name.zh)+' ・ '+t("dmgWord")+' <b>'+B.intentDmg+'</b>'+(S.guarding?tf("guardedTo",{d:Math.ceil(B.intentDmg*GUARD_CUT)}):"");
+    inten.style.display="flex"; inten.className="intent"+(S.guarding?" safe":"");
+    inten.innerHTML=sr(t("intentLbl")+": "+(B.intent.name[S.lang]||B.intent.name.zh)+" "+t("dmgWord")+(S.guarding?tf("guardedTo",{d:Math.ceil(B.intentDmg*GUARD_CUT)}):""))+
+      glyph(B.intent.g,26)+'<span class="n">'+B.intentDmg+'</span>'+(S.guarding?'<span class="n" aria-hidden="true">'+glyph("aegis",18)+Math.ceil(B.intentDmg*GUARD_CUT)+'</span>':"");
   } else inten.style.display="none";
 }
 function beastTurn(){
@@ -1000,16 +904,16 @@ function beastTurn(){
   S.hp[idx]=Math.max(0,cur-dmg);
   var nowBroken=!wasBroken&&S.hp[idx]<=0;
   SFX.hurt(); shake(true); alarm();
-  var mvjp=B.intent.jp, bx=16+Math.random()*22, by=56+Math.random()*12;
+  var mvjp=B.intent.jp, at=armourPoint(idx), bx=at.x, by=at.y;
   if(mvjp==="ツノ"){ spawnSlash(bx,by,"gold"); sparks(bx,by,9,["#ffd34d","#d9a521","#ece7d8"],1); }
   else if(mvjp==="ヒッカキ"){ spawnSlash(bx-4,by-4,"red"); spawnSlash(bx+5,by+5,"red"); sparks(bx,by,8,["#e4573d","#ff9a86"],0); }
   else if(mvjp==="タックル"){ spawnRing(bx,by,""); sparks(bx,by,12,["#e08a3d","#ffd34d","#8a918c"],4); }
   else { sparks(bx,by,10,["#ffffff","#ece7d8","#ff9a86"],0); }
-  if(nowBroken){ var bp2=plateById(S.slots[idx]); shardBurst(26,56,["#39c48d","#8a918c",bp2?ELCOL2[bp2.el]:"#d9a521","#565c59"],10); }
-  pop(S.guarding?"ガード":"ドン", 12+Math.random()*20, 52+Math.random()*14, S.guarding?"#7fe6b6":"#ff9a86", S.guarding?30:42, 5);
-  dmgPop("-"+dmg, 15+Math.random()*15, 44, "#ff9a86");
+  if(nowBroken){ var bp2=plateById(S.slots[idx]); shardBurst(bx,by,["#39c48d","#8a918c",bp2?ELCOL2[bp2.el]:"#d9a521","#565c59"],10); }
+  pop(S.guarding?"aegis":B.intent.g, bx, by-9, S.guarding?"#7fe6b6":"#ff9a86", S.guarding?38:52, 5);
+  dmgPop("−"+dmg, bx, by-1, "#ff9a86");
   logLine(tf("logHit",{m:"<span class='jp'>"+B.intent.jp+"</span> "+(B.intent.name[S.lang]||B.intent.name.zh), s:sname(idx), d:dmg})+(S.guarding?"<span class='good'>"+t("logHitGuard")+"</span>":"")+(nowBroken?"<span class='bad'>"+t("logBreak")+"</span>":""),"");
-  if(nowBroken){ SFX.breakIt(); pop("バキッ", 30, 38, "#e4573d", 48, -10); }
+  if(nowBroken){ SFX.breakIt(); pop("hp-ko", bx, by-18, "#e4573d", 44, -10); }
   S.guarding=false;
   saveGame();
   var yt=youTotalHp();
@@ -1037,15 +941,15 @@ function playerAttack(kind){
   if(kind==="heavy"){ SFX.heavy(); S.heavyCd=1; flashFreeze(170); lunge(); }
   else { SFX.light(); flashFreeze(0); }
   shake(kind==="heavy");
-  var px=38+S.targetPart*13, py=28+S.targetPart*9;
+  var pp=partPoint(S.targetPart), px=pp.x, py=pp.y;
   if(kind==="light"){ spawnSlash(px,py,""); sparks(px,py,6,["#39c48d","#eafff5"],0); }
   else { spawnRing(px,py,""); sparks(px,py,11,["#ffd34d","#d9a521","#ece7d8"],3); }
   if(crit){ spawnSlash(px,py-5,"gold"); spawnRing(px,py,"jade"); }
   if(brokeNow){ shardBurst(px,py,["#8a918c","#39c48d","#d9a521","#565c59"],9); }
-  pop(crit?"ドカン":(kind==="heavy"?"ドン":"バシッ"), px, py, crit?"#ffd34d":"#ffffff", crit?54:(kind==="heavy"?48:34), crit?-9:-4);
-  dmgPop("-"+dmg, px+4, py+13, crit?"#ffd34d":"#ffffff");
+  pop(crit?"crit":(kind==="heavy"?"hammer":"slash"), px, py, crit?"#ffd34d":"#ffffff", crit?64:(kind==="heavy"?56:46), crit?-9:-4);
+  dmgPop("−"+dmg, px, py+9, crit?"#ffd34d":"#ffffff");
   logLine(tf("logYou",{a:t(kind==="heavy"?"aHeavy":"aLight"), p:partName(S.targetPart), d:dmg})+(partDmg?"<span class='good'>"+tf("logPart",{d:partDmg})+"</span>":"")+(crit?"<span class='jp'>"+t("logCrit")+"</span>":""),"");
-  if(brokeNow){ SFX.breakIt(); pop("破ッ", px, py-9, "#39c48d", 50, 7); logLine("<span class='good'>"+tf("logBroke",{p:partName(S.targetPart), n:partNote(S.targetPart)})+"</span>",""); flashFreeze(230); if(window.__coach) window.__coach("break"); }
+  if(brokeNow){ SFX.breakIt(); pop("hp-ko", px, py-9, "#39c48d", 48, 7); logLine("<span class='good'>"+tf("logBroke",{p:partName(S.targetPart), n:partNote(S.targetPart)})+"</span>",""); flashFreeze(230); if(window.__coach) window.__coach("break"); }
   S.turn++; if(S.heavyCd>0&&kind!=="heavy") S.heavyCd--;
   renderDuel(); drawStage();
   if(B.hp<=0){ endDuel(true); return; }
@@ -1061,24 +965,36 @@ function endDuel(win){
   S.lastResult={win:win,loot:loot,turns:S.turn+1};
   saveGame();
   var lootTxt='<span class="pill jade">'+t("matShard")+' +'+loot.shard+'</span>'+(loot.thread?' <span class="pill gold">'+t("matThread")+' +'+loot.thread+'</span>':"")+(loot.hide?' <span class="pill">'+t("matHide")+' +'+loot.hide+'</span>':"");
-  if(win){ SFX.win(); pop("討伐", 40, 26, "#39c48d", 58, -5); sparks(50,35,22,["#39c48d","#ffd34d","#ece7d8"],4); logLine("<span class='good'>"+t("logWin")+"</span> "+lootTxt,""); }
-  else { SFX.lose(); pop("敗北", 40, 26, "#e4573d", 54, 4); alarm(); logLine("<span class='bad'>"+t("logLose")+"</span> "+lootTxt,""); }
+  if(win){ SFX.win(); pop("victory", 50, 40, "#39c48d", 96, -5); sparks(50,35,22,["#39c48d","#ffd34d","#ece7d8"],4); logLine("<span class='good'>"+t("logWin")+"</span> "+lootTxt,""); }
+  else { SFX.lose(); pop("hp-ko", 50, 40, "#e4573d", 96, 4); alarm(); logLine("<span class='bad'>"+t("logLose")+"</span> "+lootTxt,""); }
   renderMats(); renderDuel(); renderRepair(); renderBench();
   setTimeout(function(){ switchView("repair"); }, win?1100:1300);
 }
 
 /* ================= STAGE ================= */
+/* the canvas fills the cockpit at any shape; the beast stands between the top signs and the console */
+var PART_SPOTS=[[0,-44],[0,-10],[52,2]];
+function stageGeo(){ var ck=document.getElementById("cockpit"), W=ck.clientWidth||320, H=ck.clientHeight||584;
+  var sc=Math.max(1.4,Math.min((W-16)/112,(H-250)/112,4.6));
+  return {W:W,H:H,sc:sc,cx:W/2-11*sc,cy:100+(H-250)/2+3*sc}; }
+function partPoint(i){ var g=stageGeo(); return {x:(g.cx+PART_SPOTS[i][0]*g.sc)/g.W*100, y:(g.cy+PART_SPOTS[i][1]*g.sc)/g.H*100}; }
+function armourPoint(i){ var ck=document.getElementById("cockpit").getBoundingClientRect(), el=document.querySelector('[data-a="'+i+'"]'), r=el&&el.getBoundingClientRect();
+  return r&&ck.width?{x:(r.left+r.width/2-ck.left)/ck.width*100, y:Math.max(20,(r.top-28-ck.top)/ck.height*100)}:{x:30,y:70}; }
+function placeParts(){ document.querySelectorAll(".partchip").forEach(function(b,i){ var p=partPoint(i); b.style.left=p.x+"%"; b.style.top=p.y+"%"; }); }
 function drawStage(){
   var cv=document.getElementById("stage"); if(!cv) return;
-  if(cv.height!==300){ cv.height=300; }
-  var ctx=cv.getContext("2d"); var W=cv.width,H=cv.height;
+  var g=stageGeo(), W=g.W, H=g.H, k=Math.min(2,window.devicePixelRatio||1), sc=g.sc;
+  if(cv.width!==Math.round(W*k)||cv.height!==Math.round(H*k)){ cv.width=Math.round(W*k); cv.height=Math.round(H*k); placeParts(); }
+  var ctx=cv.getContext("2d"); ctx.setTransform(k,0,0,k,0,0);
+  var floorY=Math.round(g.cy+36*sc);
   ctx.imageSmoothingEnabled=false;
   ctx.fillStyle="#0b0e0c"; ctx.fillRect(0,0,W,H);
-  ctx.fillStyle="#151a14"; for(var gx=0;gx<W;gx+=36) ctx.fillRect(gx,0,2,H);
-  ctx.fillStyle="#1a2018"; ctx.fillRect(0,H-58,W,58);
-  ctx.fillStyle="#232b20"; for(var s=0;s<26;s++) ctx.fillRect((s*67)%W, H-52+((s*31)%42), 16, 4);
-  ctx.fillStyle="#1c231b"; ctx.fillRect(40,44,44,182); ctx.fillRect(636,44,44,182);
-  ctx.fillStyle="#2a3327"; ctx.fillRect(34,42,56,14); ctx.fillRect(630,42,56,14);
+  ctx.fillStyle="#151a14"; for(var gx=0;gx<W;gx+=36) ctx.fillRect(gx,0,2,floorY);
+  ctx.fillStyle="#1a2018"; ctx.fillRect(0,floorY,W,H-floorY);
+  ctx.fillStyle="#232b20"; for(var s=0;s<26;s++) ctx.fillRect((s*67)%W, floorY+8+((s*31)%Math.max(20,H-floorY-20)), 16, 4);
+  var pw=Math.max(18,W*.06), pt=Math.round(H*.12);
+  ctx.fillStyle="#1c231b"; ctx.fillRect(8,pt,pw,floorY-pt+8); ctx.fillRect(W-8-pw,pt,pw,floorY-pt+8);
+  ctx.fillStyle="#2a3327"; ctx.fillRect(4,pt-10,pw+8,14); ctx.fillRect(W-12-pw,pt-10,pw+8,14);
   /* living cockpit: drifting embers + glass scan sweep */
   var nowMs=Date.now();
   for(var e=0;e<14;e++){ var ex=(e*67+((nowMs/40+e*90)%120))%W, ey=H-((nowMs/16+e*83)%(H+40))+20;
@@ -1089,7 +1005,7 @@ function drawStage(){
   ctx.fillStyle=sg; ctx.fillRect(0,sy,W,52);
   var B=S.beast; if(!B) return;
   var recoil=Math.max(0,1-(Date.now()-S.hitAt)/200);
-  var cx=W/2+recoil*16, cy=H/2-2+Math.sin(Date.now()/600)*3, sc=2.6;
+  var cx=g.cx+recoil*16, cy=g.cy+Math.sin(Date.now()/600)*3;
   if(recoil>0.5&&S.hitLvl>=2) cy+=3;
   function px(x,y,w,h,col){ ctx.fillStyle=col; ctx.fillRect(cx+x*sc, cy+y*sc, w*sc, h*sc); }
   var body="#596052", dark="#343a31", iron="#8a918c", ironD="#5c635e", jadeC="#39c48d", goldC="#d9a521", red="#e4573d";
@@ -1114,8 +1030,7 @@ function drawStage(){
   if(!clawBroken){ px(48,-2,5,12,iron); px(54,-2,5,12,iron); px(60,-2,5,12,iron); }
   else px(46,4,8,5,ironD);
   px(-30,4,10,3,jadeC); px(14,10,12,3,jadeC); px(-6,15,8,3,jadeC);
-  var spots=[[-0,-44],[0,-10],[52,2]];
-  var sp=spots[S.targetPart];
+  var sp=PART_SPOTS[S.targetPart];
   ctx.strokeStyle="#ffd34d"; ctx.lineWidth=3;
   var rx=cx+sp[0]*sc, ry=cy+sp[1]*sc, r=29+Math.sin(Date.now()/200)*3;
   ctx.beginPath(); ctx.arc(rx,ry,r,0,Math.PI*2); ctx.stroke();
@@ -1123,9 +1038,9 @@ function drawStage(){
   var grd=ctx.createRadialGradient(W/2,H/2,H/3,W/2,H/2,W/1.3);
   grd.addColorStop(0,"rgba(0,0,0,0)"); grd.addColorStop(1,"rgba(0,0,0,.5)");
   ctx.fillStyle=grd; ctx.fillRect(0,0,W,H);
-  ctx.fillStyle="#101410"; ctx.fillRect(0,H-30,W,30);
-  ctx.fillStyle="#39c48d"; for(var l=0;l<9;l++) ctx.fillRect(16+l*22,H-19,12,7);
-  ctx.fillStyle="#d9a521"; ctx.fillRect(W-150,H-19,120,7);
+  /* console the armour read-out and the three actions sit on */
+  ctx.fillStyle="rgba(11,14,12,.72)"; ctx.fillRect(0,H-140,W,140);
+  ctx.fillStyle="#6e5326"; ctx.fillRect(0,H-141,W,2);
 }
 setInterval(function(){ if(document.getElementById("view-duel").classList.contains("active")&&S.beast) drawStage(); }, 300);
 
@@ -1134,13 +1049,10 @@ function renderRepair(){
   var host=document.getElementById("resultSlot");
   if(S.lastResult){ var r=S.lastResult;
     var best=null; S.slots.forEach(function(id){ if(id){ var pp=plateById(id); if(!best||pp.def>best.def) best=pp; } });
-    host.innerHTML='<div class="result-banner ceremony '+(r.win?"win":"lose")+'"><div class="rb-big popin">'+t(r.win?"winT":"loseT")+'</div>'+
-      '<div style="margin-top:6px"><span class="pill popin" style="animation-delay:.1s">'+t("turns")+' '+r.turns+'</span> '+
-      '<span class="pill jade popin" style="animation-delay:.3s">'+t("matShard")+' +<b class="cnt" data-to="'+r.loot.shard+'">0</b></span> '+
-      (r.loot.thread?'<span class="pill gold popin" style="animation-delay:.5s">'+t("matThread")+' +<b class="cnt" data-to="'+r.loot.thread+'">0</b></span> ':"")+
-      (r.loot.hide?'<span class="pill popin" style="animation-delay:.7s">'+t("matHide")+' +<b class="cnt" data-to="'+r.loot.hide+'">0</b></span>':"")+'</div>'+
-      (r.win&&best?'<div class="finale" style="animation-delay:1s">'+t("finale")+" · "+pname(best)+'</div>':"")+
-      '<p style="color:var(--ink-dim);margin:8px 0 0;font-size:14px">'+t(r.win?"winSub":"loseSub")+'</p></div>';
+    var cnt=function(k,d){ return r.loot[k]?'<span class="popin" style="animation-delay:'+d+'s">'+mat(k,'<span>+<b class="cnt" data-to="'+r.loot[k]+'">0</b></span>',"",20)+'</span>':""; };
+    host.innerHTML='<div class="result-banner ceremony '+(r.win?"win":"lose")+'"><div class="rb-big popin">'+sr(t(r.win?"winT":"loseT")+" — "+t(r.win?"winSub":"loseSub"))+glyph(r.win?"victory":"hp-ko",60)+'</div>'+
+      '<div class="rloot"><span class="popin" style="animation-delay:.1s">'+ic("time",r.turns,t("turns"),"",20)+'</span>'+cnt("shard",.3)+cnt("thread",.5)+cnt("hide",.7)+'</div>'+
+      (r.win&&best?'<div class="finale" style="animation-delay:1s">'+sr(t("finale")+" · "+pname(best))+tile(best,22)+'</div>':"")+'</div>';
     host.querySelectorAll(".cnt").forEach(function(el){
       var to=parseInt(el.getAttribute("data-to"),10)||0, t0=Date.now();
       (function step(){ var k=Math.min(1,(Date.now()-t0)/650); el.textContent=Math.round(to*k); if(k<1) requestAnimationFrame(step); })();
@@ -1156,13 +1068,12 @@ function renderRepair(){
     var afford=S.mats.shard>=cost.shard&&S.mats.thread>=cost.thread&&S.mats.hide>=cost.hide;
     var row=document.createElement("div"); row.className="repairrow dmg";
     if(S.lastResult){ row.style.animation="cerpop .45s cubic-bezier(.2,1.6,.4,1) backwards"; row.style.animationDelay=(0.15+idx*0.13)+"s"; }
-    row.innerHTML='<div class="rbody"><div class="rname">'+sname(idx)+" ・ "+pname(p)+(S.hp[idx]<=0?' <span class="pill small danger">'+t("broken")+'</span>':"")+'</div>'+
-      '<div style="margin-top:4px"><span class="pill small">'+t("missing")+' '+cost.missing+'</span> '+
-      '<span class="pill small jade">'+t("matShard")+' ×'+cost.shard+'</span> <span class="pill small gold">'+t("matThread")+' ×'+cost.thread+'</span>'+
-      (cost.hide?'<span class="pill small">'+t("matHide")+' ×'+cost.hide+'</span>':"")+'</div>'+
-      '<div style="font-size:11.5px;color:var(--ink-faint);font-family:var(--font-mono);margin-top:3px">'+t("priceRule")+(cost.hide?t("priceRuleBroken"):"")+'</div></div>';
+    var pct=Math.round(S.hp[idx]/slotMaxHp(idx)*100);
+    row.innerHTML=glyph(SLOTG[idx],24)+tile(p,22,S.hp[idx]<=0)+'<div class="rbody">'+sr(sname(idx)+" "+plateWords(p)+(S.hp[idx]<=0?" "+t("broken"):"")+" "+t("missing")+" "+cost.missing)+
+      '<span class="hpbar"><i class="'+(pct<35?"low":"")+'" style="width:'+pct+'%"></i></span>'+
+      '<span class="rcost">'+["shard","thread","hide"].map(function(k){ return cost[k]?mat(k,cost[k],S.mats[k]<cost[k]?"lack":""):""; }).join("")+'</span></div>';
     var b=document.createElement("button"); b.className="repairbtn"; b.disabled=!afford;
-    b.textContent=afford?t("repairBtn"):t("notEnough");
+    b.innerHTML=sr((afford?t("repairBtn"):t("notEnough"))+" "+sname(idx))+glyph("repair",28);
     b.addEventListener("click",function(){
       S.mats.shard-=cost.shard; S.mats.thread-=cost.thread; S.mats.hide-=cost.hide;
       S.hp[idx]=slotMaxHp(idx); SFX.repair(); saveGame();
@@ -1171,14 +1082,12 @@ function renderRepair(){
     });
     row.appendChild(b); list.appendChild(row);
   });
-  if(!any) list.innerHTML='<p style="color:var(--ink-dim)">'+t("allGood")+'</p>';
-  document.getElementById("backBenchBtn").textContent=t("backBench");
-  document.getElementById("restartBtn").textContent=t("restart");
+  if(!any) list.innerHTML='<div class="allgood">'+sr(t("allGood"))+glyph("aegis",84)+'</div>';
 }
 
 /* ================= NAV / INIT ================= */
 function switchView(name){
-  document.querySelectorAll(".tab").forEach(function(tb){ tb.classList.toggle("active", tb.getAttribute("data-view")===name); });
+  document.querySelectorAll(".tab").forEach(function(tb){ var on=tb.getAttribute("data-view")===name; tb.classList.toggle("active", on); tb.setAttribute("aria-selected",on); });
   document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("active", v.id==="view-"+name); });
   if(name!=="duel"&&FL_mount()) FL.roundEnd();
   if(name==="duel"&&!S.beast) startDuel();
@@ -1200,8 +1109,8 @@ document.getElementById("atkGuard").addEventListener("click",function(){
   if(window.__coach) window.__coach("guard");
   S.guarding=true; SFX.block();
   spawnWard();
-  pop("ガード", 18, 52, "#7fe6b6", 32, -3);
-  sparks(20,58,6,["#7fe6b6","#ece7d8"],0);
+  pop("aegis", 50, 66, "#7fe6b6", 56, -3);
+  sparks(50,70,6,["#7fe6b6","#ece7d8"],0);
   logLine(t("logGuard"),"");
   S.turn++; if(S.heavyCd>0) S.heavyCd--;
   renderDuel(); setTimeout(beastTurn, 550);
@@ -1209,7 +1118,7 @@ document.getElementById("atkGuard").addEventListener("click",function(){
 /* alarm overlay lives inside the cockpit */
 (function(){ var a=document.createElement("div"); a.id="alarm"; document.getElementById("cockpit").appendChild(a); })();
 /* mobile bench: segmented slots / inventory panels (one screen, no overlap) */
-var SEG={ slots:{zh:"甲格回路",en:"SLOTS · CIRCUIT",ja:"スロット回路",ko:"슬롯 회로"}, plates:{zh:"甲片庫存",en:"PLATES",ja:"甲片ストック",ko:"갑편 재고"} };
+var SEG={ slots:{zh:"甲格回路",en:"Slots · circuit",ja:"スロット回路",ko:"슬롯 회로"}, plates:{zh:"甲片庫存",en:"Plates",ja:"甲片ストック",ko:"갑편 재고"} };
 (function(){
   var grid=document.querySelector("#view-bench .bench-grid");
   var cols=grid.children;
@@ -1226,8 +1135,8 @@ var SEG={ slots:{zh:"甲格回路",en:"SLOTS · CIRCUIT",ja:"スロット回路"
   window.__showPanel=function(which){ if(window.innerWidth<820) show(which==="slots"?0:1); };
   window.__segUpdate=function(){
     var bs=bar.querySelectorAll("button");
-    bs[0].textContent=SEG.slots[S.lang]||SEG.slots.zh;
-    bs[1].textContent=SEG.plates[S.lang]||SEG.plates.zh;
+    bs[0].innerHTML=sr(SEG.slots[S.lang]||SEG.slots.zh)+glyph("cuirass",24);
+    bs[1].innerHTML=sr(SEG.plates[S.lang]||SEG.plates.zh)+glyph("plate",24);
   };
   window.__segUpdate();
 })();
@@ -1247,14 +1156,16 @@ var COACH_TXT={
 };
 (function(){
   var benchStep=0, duelStep=0, repairDone=false;
-  function mkBar(id){ var d=document.createElement("div"); d.className="coach"; d.id=id; d.innerHTML='<span class="ctext"></span><span class="cdot"><i></i><i></i><i></i></span>'; return d; }
+  /* what to touch → what it does, as signs */
+  var HINT={coachBench:[["plate","cuirass"],["thread","ring-gen"],["act-fight"]],coachDuel:[["spine","slash"],["bite","aegis"],["slash","spine","hp-ko"]],coachRepair:[["jade","thread","repair"]]};
+  function hint(bar,idx){ var h=HINT[bar.id][idx]||["check"]; bar.querySelector(".chint").innerHTML=h.map(function(g){ return glyph(g,20); }).join(glyph("play",9)); }
+  function mkBar(id){ var d=document.createElement("div"); d.className="coach"; d.id=id; d.innerHTML='<span class="ctext sr"></span><span class="chint" aria-hidden="true"></span><span class="cdot"><i></i><i></i><i></i></span>'; return d; }
   var benchBar=mkBar("coachBench");
   var benchView=document.getElementById("view-bench");
   benchView.insertBefore(benchBar, document.getElementById("segbar"));
   var duelBar=mkBar("coachDuel");
   var duelView=document.getElementById("view-duel");
-  duelView.insertBefore(duelBar, document.getElementById("cockpit"));
-  duelView.classList.add("coaching");
+  duelView.insertBefore(duelBar, document.querySelector(".console"));
   var repBar=mkBar("coachRepair");
   repBar.querySelector(".cdot").style.display="none";
   var repView=document.getElementById("view-repair");
@@ -1263,6 +1174,7 @@ var COACH_TXT={
   function glow(sel,on){ document.querySelectorAll(sel).forEach(function(el){ el.classList.toggle("coach-glow",!!on); }); }
   function clearGlows(){ ["#plates","#segbar button",".slots","#toDuelBtn","#atkLight","#atkGuard","#partchips"].forEach(function(s){ glow(s,false); }); }
   function paintBar(bar,steps,idx,doneTxt){
+    hint(bar,idx);
     if(idx>=steps.length){ bar.querySelector(".ctext").textContent=doneTxt; bar.querySelectorAll(".cdot i").forEach(function(d){ d.classList.add("done"); }); return true; }
     bar.querySelector(".ctext").textContent=L(steps[idx]);
     bar.querySelectorAll(".cdot i").forEach(function(d,j){ d.classList.toggle("done", j<idx); });
@@ -1277,13 +1189,13 @@ var COACH_TXT={
       if(benchStep===2){ glow("#toDuelBtn",true); }
     }
     var dDone=paintBar(duelBar,COACH_TXT.duel,duelStep,L(COACH_TXT.duelDone));
-    if(dDone&&!roundLive()){ duelView.classList.remove("coaching"); duelBar.classList.add("gone"); }
+    if(dDone&&!roundLive()){ duelBar.classList.add("gone"); }
     else {
       if(duelStep===0){ glow("#atkLight",true); glow("#partchips",true); }
       if(duelStep===1){ glow("#atkGuard",true); }
       if(duelStep===2){ glow("#partchips",true); }
     }
-    repBar.querySelector(".ctext").textContent=L(COACH_TXT.repair);
+    repBar.querySelector(".ctext").textContent=L(COACH_TXT.repair); hint(repBar,0);
     repBar.classList.toggle("gone", repairDone);
     if(!repairDone) glow(".repairbtn",true);
     if(bDone) setTimeout(function(){ benchBar.classList.add("gone"); },2600);
@@ -1300,6 +1212,46 @@ var COACH_TXT={
   };
   window.__coachUpdate=function(){ paint(); };
   paint();
+})();
+/* ===== DETAILS: ⓘ explains the view you are on, a long press (or right click) explains one plate ===== */
+(function(){
+  var dlg=document.getElementById("sheet"), body=document.getElementById("sheetBody"), open=null;
+  function dl(rows){ return "<dl>"+rows.map(function(r){ return "<div><dt>"+r[0]+"</dt><dd><b>"+r[1]+"</b>"+(r[2]||"")+"</dd></div>"; }).join("")+"</dl>"; }
+  function sec(h,x){ return "<h3>"+h+"</h3>"+x; }
+  function signs(ids){ return dl(ids.map(function(i){ return [glyph(i,24),gword(i)]; })); }
+  function steps(k){ return COACH_TXT[k].map(function(o){ return "<p>"+(o[S.lang]||o.zh)+"</p>"; }).join(""); }
+  function plateRow(p){ return [tile(p,22),pname(p),pone(p)+"<br>"+ELN[p.el][S.lang]+" · "+t(p.tier==="high"?"tierHigh":"tierLow")+" · "+t("def")+" "+p.def+" · "+t("dur")+" "+p.def*2+"<br>"+t("from")+" "+p.src]; }
+  function diffs(){ return dl(Object.keys(DIFFS).map(function(k){ return [paws(k,14),diffName(k),"HP "+DIFFS[k].hp+" · ATK "+DIFFS[k].atk]; })); }
+  var VIEWS={
+    bench:function(){ var c=computeArmour(); return [t("benchH"),"<p>"+t("benchLede")+"</p>"+steps("bench")+
+      sec(t("total")+" "+c.total,"<p>"+t("base")+" "+c.base+" · "+t("gen")+" ×"+c.gens+" +"+c.gens*GEN_BONUS+" · "+t("ctl")+" ×"+c.ctls+" −"+c.ctls*CTL_PENALTY+" · "+t("same")+" ×"+c.sames+" +"+c.sames*SAME_BONUS+(c.loop?" · "+t("loop")+" +"+LOOP_BONUS:"")+" · "+t("reso")+" +"+c.resonance+" "+t("resoDmg")+"</p><p>"+tf("formula",{g:GEN_BONUS,c:CTL_PENALTY,s:SAME_BONUS,l:LOOP_BONUS,f:c.filled})+"</p><p>"+t("cycleNote")+" "+t("cycle")+"</p><p>"+t("counterNote")+" "+t("counter")+"</p>")+
+      sec(t("diffW"),diffs())+sec(t("legend"),signs(SLOTG.concat(["aegis","act-fight","ring-gen"])))+sec(t("invH"),dl(PLATES.map(plateRow)))+"<p>"+t("foot")+"</p>"]; },
+    duel:function(){ var B=S.beast; return [t("duelH")+(B?" · "+diffName(B.tier):""),"<p>"+t("duelLede")+"</p>"+steps("duel")+
+      dl([[glyph("slash",24),t("atkLight"),tf("lightSub",{d:printedHit(LIGHT_DMG)})],[glyph("hammer",24),t("atkHeavy"),tf("heavySub",{d:printedHit(HEAVY_DMG)})],[glyph("aegis",24),t("atkGuard"),t("guardSub")]])+
+      sec(t("partW"),dl(PART_DEFS.map(function(d,i){ return [glyph(PARTG[i],24),partName(i),partNote(i)+(B?" · "+(B.parts[i].broken?t("brokenShort"):B.parts[i].hp+"/"+B.parts[i].max):"")]; })))+
+      sec(t("moveW"),dl(MOVES.map(function(m){ return [glyph(m.g,24),m.name[S.lang]||m.name.zh,t("dmgWord")+" "+Math.max(B?B.floor:4,(B?B.atk:diff().atk)+m.dmg)]; })))+
+      (B?sec(t("logW")+" · "+t("turn")+" "+(S.turn+1),'<div class="log">'+document.getElementById("log").innerHTML.replace(/class="(jp|sr)"/g,"")+"</div>"):"")]; },
+    repair:function(){ return [t("repH"),"<p>"+t("repLede")+"</p><p>"+(COACH_TXT.repair[S.lang]||COACH_TXT.repair.zh)+"</p><p>"+t("priceRule")+t("priceRuleBroken")+"</p>"+
+      sec(t("legend"),signs(["jade","thread","hide","repair","heart","time"].concat(SLOTG)))]; }
+  };
+  function paint(){ var r;
+    if(open.indexOf("p-")===0){ var p=plateById(open); r=[pname(p),dl([plateRow(p)])]; }
+    else r=VIEWS[open]();
+    document.getElementById("sheetTitle").textContent=r[0]; body.innerHTML=r[1]; }
+  window.__sheet=function(k){ open=k; paint(); if(!dlg.open) dlg.showModal(); body.scrollTop=0; };
+  window.__sheetUpdate=function(){ if(dlg.open) paint(); };
+  document.getElementById("infoBtn").addEventListener("click",function(){ window.__sheet(document.querySelector(".tab.active").getAttribute("data-view")); });
+  document.getElementById("sheetClose").addEventListener("click",function(){ dlg.close(); });
+  dlg.addEventListener("click",function(e){ if(e.target===dlg) dlg.close(); });
+  /* long press on a plate; the click that ends it must not also sew */
+  var bench=document.getElementById("view-bench"), timer=0, held=false, at=null;
+  function stop(){ clearTimeout(timer); timer=0; }
+  bench.addEventListener("pointerdown",function(e){ stop(); held=false; var b=e.target.closest("[data-plate]"); if(!b||e.button) return; at=[e.clientX,e.clientY];
+    timer=setTimeout(function(){ held=true; window.__sheet(b.getAttribute("data-plate")); },450); });
+  bench.addEventListener("pointermove",function(e){ if(timer&&Math.hypot(e.clientX-at[0],e.clientY-at[1])>10) stop(); });
+  ["pointerup","pointercancel","pointerleave"].forEach(function(n){ bench.addEventListener(n,stop); });
+  bench.addEventListener("contextmenu",function(e){ var b=e.target.closest("[data-plate]"); if(!b) return; e.preventDefault(); stop(); if(!dlg.open) window.__sheet(b.getAttribute("data-plate")); });
+  document.addEventListener("click",function(e){ if(held){ held=false; e.preventDefault(); e.stopPropagation(); } },true);
 })();
 /* restore persistent save if present; otherwise default build: full generating chain, mixed tiers */
 var __hasSave=false;

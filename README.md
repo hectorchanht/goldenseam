@@ -18,7 +18,19 @@ and only leaves at round end, so nothing moves the cockpit mid-round. Difficulty
 (試煉 / 猛獸 / 地獄, saved in `jlyj-diff-v1`); one table `DIFFS`, read only by `newBeast()`.
 地獄 = beast HP 230→380, ATK 16→23, part HP ×1.4, minimum hit 4→9, win loot ×2.
 
+## Icon law (canon conv-1771)
+
+Every view (bench, duel, repair) shows **icon + number only**. The words sit beside each sign in `.sr` (screen readers) and are
+printed in the details: ⓘ explains the view you are on, a long press or right click on a plate explains that plate.
+
+- Shapes come only from the shared Dawn Glyph Lib (`dawnstudio.app/lib/dawn-glyph/v1`, `glyph(id, size)`). A missing shape is added
+  to the lib first, never drawn here. If the lib is blocked, `glyph()` shows the word and logs a warning.
+- A plate = its element, the beast it came from as corner badge, tier = frame (jade with gold stitches / dashed stone).
+- The duel canvas fills the cockpit at any shape (`stageGeo()`); beast parts are tapped on the beast. One 56px bar on every view.
+- `printedHit()` is the number on the attack buttons, in the details, and what a blow deals before a critical hit.
+
 Pins (Playwright, `cd tests && npm i`):
+- `node icon-law.mjs [--url …] [--shots dir]` — signs and numbers only in four languages at 320x640, words kept for screen readers, battlefield >= 70%, details explain, blocked lib falls back to words
 - `node series-label.mjs [--url …]` — JadeFall series name first in title / og / twitter / manifest / README (ruling 2026-11-30; no browser needed)
 - `node focus-lock.mjs [--url https://goldenseam.dawnstudio.app/]` — lock toggle, no mid-round shift, round start locks, 地獄 numbers
 - `node screen-first.mjs [--url …]` — first screen belongs to play (⚙ settings)
