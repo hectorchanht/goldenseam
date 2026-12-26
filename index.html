@@ -42,13 +42,27 @@ svg.dg{display:block;flex:none}
 .n.jade{color:var(--jade-ink)} .n.gold{color:var(--gold-ink)} .n.danger{color:var(--danger-ink)}
 .el-wood{color:#5cc47e} .el-fire{color:#f0694f} .el-earth{color:#d99c38} .el-metal{color:#e6b832} .el-water{color:#55abf0}
 
+/* the one button source (conv-676): .btn = gold primary, then one colour (-jade -dark -veil -ghost) and one size (-wide -act -square -icon).
+   Never paint a button anywhere else; a view may only place one. Guard: tests/buttons.mjs */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:0;border:3px solid var(--bronze-d);border-radius:12px;background:var(--gold);color:var(--on-gold);--glyph-ink:var(--gold)}
+.btn-jade{background:var(--jade);border-color:var(--jade-deep);--glyph-ink:var(--jade)}
+.btn-dark{background:#23281f;border-color:#6b6f66;color:#ece7d8;--glyph-ink:#23281f}
+.btn-veil{background:rgba(11,14,12,.6);border-color:var(--line);color:#ece7d8;--glyph-ink:inherit}
+.btn-ghost{background:none;border-color:transparent;color:var(--ink);--glyph-ink:inherit}
+.btn:disabled{background:var(--panel2);border-color:var(--line);color:var(--ink-dim);--glyph-ink:var(--panel2)}
+.btn-wide{width:100%;min-width:0;padding:8px;min-height:60px}
+.btn-act{gap:6px;padding:0 4px;height:56px}
+.btn-act .n{font-size:18px}
+.btn-act:disabled{background:#2a2f28;border-color:#3a4034;color:#a9a594;--glyph-ink:#2a2f28}
+.btn-square{flex:none;width:60px;min-height:52px;border-radius:10px;--glyph-accent:var(--on-gold)}
+.btn-square:disabled{background:var(--panel);--glyph-ink:var(--panel);--glyph-accent:var(--ink-dim)}
+.btn-icon{flex:none;width:44px;height:44px;border-width:2px;border-radius:10px}
+
 /* one bar on every view: ⚙ (shared lib, left), three places, details */
 .topstrip{position:relative;z-index:40;flex:none;min-height:calc(56px + env(safe-area-inset-top,0px));background:var(--bg2);border-bottom:3px solid var(--bronze-d);padding:env(safe-area-inset-top,0px) 8px 0 60px;display:flex;align-items:center;gap:6px}
 .tabs{display:flex;gap:6px;flex:1;justify-content:center}
-.tab,.iconbtn{width:52px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;border:2px solid var(--line);background:var(--panel2);color:var(--ink-dim);border-radius:10px}
-.tab{flex:0 1 72px}
+.tab{flex:0 1 72px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;border:2px solid var(--line);background:var(--panel2);color:var(--ink-dim);border-radius:10px}
 .tab.active{background:var(--gold);color:var(--on-gold);border-color:var(--bronze-d);--glyph-ink:var(--gold)}
-.iconbtn{width:44px;flex:none;border-color:transparent;background:none;color:var(--ink)}
 .langsel{border:2px solid var(--bronze-d);background:var(--gold);color:var(--on-gold);border-radius:8px;padding:6px 8px;font-family:var(--font-mono);font-weight:700;font-size:13px;min-height:44px;cursor:pointer}
 
 main{flex:1;min-height:0;display:flex;width:100%;max-width:1060px;margin:0 auto}
@@ -114,8 +128,6 @@ main{flex:1;min-height:0;display:flex;width:100%;max-width:1060px;margin:0 auto}
 .paws{display:inline-flex}
 .diffseg button[aria-checked="true"]{background:var(--gold);color:var(--on-gold);border-color:var(--bronze-d);--glyph-ink:var(--gold)}
 .diffseg button[data-diff="hell"][aria-checked="true"]{background:var(--danger-d);border-color:var(--danger);color:#fff3ef;--glyph-ink:var(--danger-d)}
-.bigbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-width:0;border:3px solid var(--bronze-d);background:var(--gold);color:var(--on-gold);--glyph-ink:var(--gold);border-radius:12px;padding:8px;min-height:60px}
-.bigbtn:disabled{background:var(--panel2);border-color:var(--line);color:var(--ink-dim);--glyph-ink:var(--panel2)}
 @media(min-width:820px){
   .segbar{display:none}
   #view-bench{padding-top:16px}
@@ -141,7 +153,7 @@ canvas#stage{display:block;width:100%;height:100%}
 .intent{position:absolute;top:62px;left:10px;display:flex;align-items:center;gap:8px;background:rgba(40,12,8,.88);border:2px solid var(--danger);color:#ffd9d2;border-radius:9px;padding:4px 10px;pointer-events:none}
 .intent .n{font-size:20px}
 .intent.safe{border-color:var(--jade);background:rgba(8,34,24,.88);color:var(--jade-pale)}
-#restartBtn{position:absolute;right:8px;top:60px;color:#ece7d8;background:rgba(11,14,12,.6);border:2px solid var(--line)}
+#restartBtn{position:absolute;right:8px;top:60px}
 .partchip{position:absolute;width:64px;height:76px;margin:-32px 0 0 -32px;padding:0;border:0;background:none;color:#ece7d8;display:flex;align-items:flex-end;justify-content:center;border-radius:32px;-webkit-touch-callout:none;user-select:none}
 .partchip .n{font-size:12px;padding:3px 6px;border-radius:7px;background:rgba(11,14,12,.82)}
 .partchip.targeted .n{color:var(--gold-bright)}
@@ -154,11 +166,6 @@ canvas#stage{display:block;width:100%;height:100%}
 .armourrow .hpbar{height:5px;margin-top:4px;background:#0b0e0c}
 .armourrow.broken{color:var(--danger-ink)}
 .actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.actbtn{display:flex;align-items:center;justify-content:center;gap:6px;border:3px solid var(--bronze-d);border-radius:12px;padding:0 4px;color:#1c1808;background:var(--gold);--glyph-ink:var(--gold);height:56px}
-.actbtn .n{font-size:18px}
-.actbtn.light{background:var(--jade);border-color:var(--jade-deep);--glyph-ink:var(--jade)}
-.actbtn.guard{background:#23281f;color:#ece7d8;border-color:#6b6f66;--glyph-ink:#23281f}
-.actbtn:disabled{background:#2a2f28;border-color:#3a4034;color:#a9a594;--glyph-ink:#2a2f28}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
 .flash.on{animation:fl .12s}
 @keyframes fl{0%{opacity:.55}100%{opacity:0}}
@@ -188,8 +195,6 @@ canvas#stage{display:block;width:100%;height:100%}
 .rcost{display:flex;gap:8px;flex-wrap:wrap}
 .rcost .n{font-size:14px}
 .rcost .lack{color:var(--danger-ink);text-decoration:underline 2px;text-underline-offset:4px}
-.repairbtn{flex:none;width:60px;min-height:52px;display:flex;align-items:center;justify-content:center;border:3px solid var(--bronze-d);background:var(--gold);color:var(--on-gold);--glyph-ink:var(--gold);--glyph-accent:var(--on-gold);border-radius:10px;padding:0}
-.repairbtn:disabled{background:var(--panel);color:var(--ink-dim);border-color:var(--line);--glyph-ink:var(--panel);--glyph-accent:var(--ink-dim)}
 .allgood{display:flex;justify-content:center;align-items:center;flex:1;min-height:180px;color:var(--jade-ink)}
 #repairList{flex:1;display:flex;flex-direction:column}
 .result-banner{position:relative;border:3px solid var(--bronze-d);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--bg2);--glyph-ink:var(--bg2);display:flex;flex-direction:column;align-items:center;gap:10px;flex:none}
@@ -292,7 +297,7 @@ canvas#stage{display:block;width:100%;height:100%}
     <button class="tab" data-view="duel" role="tab" aria-selected="false"><span class="g" data-g="act-fight"></span><span class="sr" data-i18n="tabDuel"></span></button>
     <button class="tab" data-view="repair" role="tab" aria-selected="false"><span class="g" data-g="repair"></span><span class="sr" data-i18n="tabRepair"></span></button>
   </nav>
-  <button class="iconbtn" id="infoBtn" type="button" aria-haspopup="dialog"><span class="g" data-g="info"></span><span class="sr" data-i18n="info"></span></button>
+  <button class="btn btn-ghost btn-icon" id="infoBtn" type="button" aria-haspopup="dialog"><span class="g" data-g="info"></span><span class="sr" data-i18n="info"></span></button>
   <select class="langsel" id="langSel" aria-label="Language / 語言">
     <option value="zh">繁中</option>
     <option value="en">EN</option>
@@ -312,7 +317,7 @@ canvas#stage{display:block;width:100%;height:100%}
         <div class="diffseg" id="diffseg" role="radiogroup">
           <button type="button" role="radio" data-diff="normal"></button><button type="button" role="radio" data-diff="hard"></button><button type="button" role="radio" data-diff="hell"></button>
         </div>
-        <button class="bigbtn" id="toDuelBtn"></button>
+        <button class="btn btn-wide" id="toDuelBtn"></button>
       </div>
     </div>
     <div>
@@ -336,16 +341,16 @@ canvas#stage{display:block;width:100%;height:100%}
       </div>
     </div>
     <div class="intent" id="intent" style="display:none"></div>
-    <button class="iconbtn" id="restartBtn" type="button"><span class="g" data-g="retry"></span><span class="sr" data-i18n="restart"></span></button>
+    <button class="btn btn-veil btn-icon" id="restartBtn" type="button"><span class="g" data-g="retry"></span><span class="sr" data-i18n="restart"></span></button>
     <div id="pops"></div>
   </div>
   <div class="console">
     <div class="youline"><span class="n" id="youHpPill"></span><div class="bigbar"><i class="you" id="youBar"></i></div></div>
     <div class="armourlist" id="armourlist"></div>
     <div class="actions">
-      <button class="actbtn light" id="atkLight"><span class="g" data-g="slash" data-s="26"></span><span class="sr" data-i18n="atkLight"></span><span class="n" id="atkLightSub"></span></button>
-      <button class="actbtn" id="atkHeavy"><span class="g" data-g="hammer" data-s="26"></span><span class="sr" data-i18n="atkHeavy"></span><span class="n" id="atkHeavySub"></span></button>
-      <button class="actbtn guard" id="atkGuard"><span class="g" data-g="aegis" data-s="26"></span><span class="sr" data-i18n="atkGuard"></span><span class="n" id="atkGuardSub"></span></button>
+      <button class="btn btn-jade btn-act" id="atkLight"><span class="g" data-g="slash" data-s="26"></span><span class="sr" data-i18n="atkLight"></span><span class="n" id="atkLightSub"></span></button>
+      <button class="btn btn-act" id="atkHeavy"><span class="g" data-g="hammer" data-s="26"></span><span class="sr" data-i18n="atkHeavy"></span><span class="n" id="atkHeavySub"></span></button>
+      <button class="btn btn-dark btn-act" id="atkGuard"><span class="g" data-g="aegis" data-s="26"></span><span class="sr" data-i18n="atkGuard"></span><span class="n" id="atkGuardSub"></span></button>
     </div>
   </div>
   <div class="sr" id="log" aria-live="polite" style="top:0;left:0"></div>
@@ -355,12 +360,12 @@ canvas#stage{display:block;width:100%;height:100%}
   <div class="mats" id="mats"></div>
   <div id="resultSlot"></div>
   <div id="repairList"></div>
-  <button class="bigbtn" id="backBenchBtn"><span class="g" data-g="needle" data-s="30"></span><span class="sr" data-i18n="backBench"></span></button>
+  <button class="btn btn-wide" id="backBenchBtn"><span class="g" data-g="needle" data-s="30"></span><span class="sr" data-i18n="backBench"></span></button>
 </section>
 </main>
 
 <dialog class="sheet" id="sheet" aria-labelledby="sheetTitle">
-  <header><h2 id="sheetTitle"></h2><button class="iconbtn" id="sheetClose" type="button"><span class="g" data-g="close"></span><span class="sr" data-i18n="close"></span></button></header>
+  <header><h2 id="sheetTitle"></h2><button class="btn btn-ghost btn-icon" id="sheetClose" type="button"><span class="g" data-g="close"></span><span class="sr" data-i18n="close"></span></button></header>
   <div class="sbox" id="sheetBody" tabindex="0"></div>
 </dialog>
 <script src="https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js?v=1.12.0"></script>
@@ -1072,7 +1077,7 @@ function renderRepair(){
     row.innerHTML=glyph(SLOTG[idx],24)+tile(p,22,S.hp[idx]<=0)+'<div class="rbody">'+sr(sname(idx)+" "+plateWords(p)+(S.hp[idx]<=0?" "+t("broken"):"")+" "+t("missing")+" "+cost.missing)+
       '<span class="hpbar"><i class="'+(pct<35?"low":"")+'" style="width:'+pct+'%"></i></span>'+
       '<span class="rcost">'+["shard","thread","hide"].map(function(k){ return cost[k]?mat(k,cost[k],S.mats[k]<cost[k]?"lack":""):""; }).join("")+'</span></div>';
-    var b=document.createElement("button"); b.className="repairbtn"; b.disabled=!afford;
+    var b=document.createElement("button"); b.className="btn btn-square"; b.disabled=!afford;
     b.innerHTML=sr((afford?t("repairBtn"):t("notEnough"))+" "+sname(idx))+glyph("repair",28);
     b.addEventListener("click",function(){
       S.mats.shard-=cost.shard; S.mats.thread-=cost.thread; S.mats.hide-=cost.hide;
@@ -1197,7 +1202,7 @@ var COACH_TXT={
     }
     repBar.querySelector(".ctext").textContent=L(COACH_TXT.repair); hint(repBar,0);
     repBar.classList.toggle("gone", repairDone);
-    if(!repairDone) glow(".repairbtn",true);
+    if(!repairDone) glow("#repairList .btn",true);
     if(bDone) setTimeout(function(){ benchBar.classList.add("gone"); },2600);
   }
   window.__coach=function(action){

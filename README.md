@@ -29,7 +29,13 @@ printed in the details: ⓘ explains the view you are on, a long press or right 
 - The duel canvas fills the cockpit at any shape (`stageGeo()`); beast parts are tapped on the beast. One 56px bar on every view.
 - `printedHit()` is the number on the attack buttons, in the details, and what a blow deals before a critical hit.
 
+## Buttons (canon conv-676)
+
+One source: the `.btn` block in `index.html`. `.btn` is the gold primary; add one colour (`-jade`, `-dark`, `-veil`, `-ghost`) and one
+size (`-wide`, `-act`, `-square`, `-icon`). A view places a button, it never paints one.
+
 Pins (Playwright, `cd tests && npm i`):
+- `node buttons.mjs [--url …]` — every action button wears `.btn`, and nothing else paints one (no browser needed)
 - `node icon-law.mjs [--url …] [--shots dir]` — signs and numbers only in four languages at 320x640, words kept for screen readers, battlefield >= 70%, details explain, blocked lib falls back to words
 - `node series-label.mjs [--url …]` — JadeFall series name first in title / og / twitter / manifest / README (ruling 2026-11-30; no browser needed)
 - `node focus-lock.mjs [--url https://goldenseam.dawnstudio.app/]` — lock toggle, no mid-round shift, round start locks, 地獄 numbers

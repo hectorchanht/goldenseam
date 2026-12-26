@@ -138,7 +138,7 @@ try {
   await page.click("#toDuelBtn");
   await page.evaluate(() => { S.hp[2] = 0; renderDuel(); saveGame(); });
   await page.click('.tab[data-view="repair"]');
-  await page.click(".repairbtn");
+  await page.click("#repairList .btn");
   await page.click('.tab[data-view="duel"]');
   const mid = await page.evaluate(() => ({ live: !S.duelOver, hp: S.beast.hp, cur: youTotalHp().cur, max: youTotalHp().max, pill: document.getElementById("youHpPill").textContent, broken: document.querySelectorAll(".armourrow.broken").length }));
   check("(ac) repairing mid-duel shows on the cockpit when you return, same duel", mid.live && mid.hp === 230 && mid.cur === mid.max && mid.pill.includes(`${mid.max}/${mid.max}`) && mid.broken === 0, JSON.stringify(mid));
@@ -219,7 +219,7 @@ try {
   await fresh();
   await page.evaluate(() => { startDuel(); S.hp[0] = 1; endDuel(true); });
   await page.waitForTimeout(1300);
-  const rg = await page.evaluate(() => ({ view: document.querySelector(".view.active").id, coach: !document.getElementById("coachRepair").classList.contains("gone"), btn: document.querySelectorAll(".repairbtn").length, glow: document.querySelectorAll(".repairbtn.coach-glow").length }));
+  const rg = await page.evaluate(() => ({ view: document.querySelector(".view.active").id, coach: !document.getElementById("coachRepair").classList.contains("gone"), btn: document.querySelectorAll("#repairList .btn").length, glow: document.querySelectorAll("#repairList .btn.coach-glow").length }));
   check("(w4 pre) after a win the repair view shows its coach and a repair button", rg.view === "view-repair" && rg.coach && rg.btn === 1, JSON.stringify(rg));
   knownBug("(w4) the repair coach's glow is on the repair button when the view opens", rg.glow === 1, JSON.stringify(rg));
 
