@@ -1,42 +1,44 @@
 # Goldenseam
 
-**JadeFall series (玉降系列)** — Goldenseam is one entry in the JadeFall series (series name first, game name after: `JadeFall 系列 — 金縷玉甲 Goldenseam`). Shared canon, core monsters/elements, art bible and pixel-fx live at series level, not in this repo.
+**[繁體中文](README.md) | [English](README.en.md)**
 
-Live site files for https://goldenseam.dawnstudio.app/ — this repo is the deploy source.
+**JadeFall series (玉降系列)** — Goldenseam 是 JadeFall 系列其中一作（系列名在前，遊戲名在後：`JadeFall 系列 — 金縷玉甲 Goldenseam`）。共用 canon、核心怪物／元素、art bible 及 pixel-fx 均置於系列層面，不在此 repo。
 
-**Pipeline (since 2026-11-30, G1):** Cloudflare Pages is git-connected to this repo; every push to `main` auto-deploys. To ship a new build: export the artifact, write the files into the local dist mirror, then push with
+此為 https://goldenseam.dawnstudio.app/ 的線上網站檔案，此 repo 即 deploy 來源。
+
+**Pipeline（自 2026-11-30 起，G1）：** Cloudflare Pages 已透過 git 連接此 repo；每次 push 到 `main` 均自動 deploy。推出新 build 的方法：匯出 artifact，將檔案寫入本機 dist mirror，然後以下列指令 push：
 
     ~/workspace/venvs/deploy/bin/python ~/workspace/game-sites/gh-push-dist.py goldenseam <dist-dir> "<message>"
 
-Do NOT direct-upload this project (pages-deploy-dir.py is rejected on git-connected projects).
-Baseline commit = byte-identical snapshot of the live site on 2026-11-30.
+切勿直接上載（direct upload）此項目（連接 git 的項目會拒絕 pages-deploy-dir.py）。
+Baseline commit = 2026-11-30 線上網站的 snapshot，每個 byte 均相同。
 
-**Focus lock + difficulty (2026-12-07):** the duel cockpit carries the shared Dawn Focus Lock
-(`https://dawnstudio.app/lib/dawn-focus-lock/v1/`, top-right, 44px): entering / restarting a duel locks it,
-the duel's end or leaving the duel releases it, one tap toggles. The duel coach keeps one fixed 2-line slot
-and only leaves at round end, so nothing moves the cockpit mid-round. Difficulty is chosen on the bench
-(試煉 / 猛獸 / 地獄, saved in `jlyj-diff-v1`); one table `DIFFS`, read only by `newBeast()`.
-地獄 = beast HP 230→380, ATK 16→23, part HP ×1.4, minimum hit 4→9, win loot ×2.
+**Focus lock 及難度（2026-12-07）：** 決鬥 cockpit 設有共用的 Dawn Focus Lock
+（`https://dawnstudio.app/lib/dawn-focus-lock/v1/`，右上角，44px）：進入／重新開始決鬥即上鎖，
+決鬥結束或離開決鬥即解鎖，按一下可切換。決鬥教練佔用一個固定的 2 行位置，
+只在回合結束時離開，故回合途中不會有任何東西令 cockpit 移位。難度在工作台選擇
+（試煉 / 猛獸 / 地獄，存於 `jlyj-diff-v1`）；只有一個表 `DIFFS`，且只由 `newBeast()` 讀取。
+地獄 = 獸 HP 230→380、ATK 16→23、部位 HP ×1.4、最低傷害 4→9、勝利戰利品 ×2。
 
-## Icon law (canon conv-1771)
+## 圖示規則（canon conv-1771）
 
-Every view (bench, duel, repair) shows **icon + number only**. The words sit beside each sign in `.sr` (screen readers) and are
-printed in the details: ⓘ explains the view you are on, a long press or right click on a plate explains that plate.
+每個畫面（工作台、決鬥、修補）只顯示**圖示 + 數字**。文字置於每個標誌旁的 `.sr`（供 screen reader 使用），並
+印在詳情之中：ⓘ 解釋目前畫面，長按或右鍵點擊甲片則解釋該甲片。
 
-- Shapes come only from the shared Dawn Glyph Lib (`dawnstudio.app/lib/dawn-glyph/v1`, `glyph(id, size)`). A missing shape is added
-  to the lib first, never drawn here. If the lib is blocked, `glyph()` shows the word and logs a warning.
-- A plate = its element, the beast it came from as corner badge, tier = frame (jade with gold stitches / dashed stone).
-- The duel canvas fills the cockpit at any shape (`stageGeo()`); beast parts are tapped on the beast. One 56px bar on every view.
-- `printedHit()` is the number on the attack buttons, in the details, and what a blow deals before a critical hit.
+- 圖形只取自共用的 Dawn Glyph Lib（`dawnstudio.app/lib/dawn-glyph/v1`，`glyph(id, size)`）。欠缺圖形時，先加入
+  該 lib，永不在此繪製。若 lib 被封鎖，`glyph()` 會顯示文字並記錄 warning。
+- 甲片 = 其元素、以角標顯示的來源獸、以框表示的 tier（金縫玉框 / 虛線石框）。
+- 決鬥 canvas 在任何形狀下均填滿 cockpit（`stageGeo()`）；獸的部位直接在獸身上點選。每個畫面均有一條 56px 的 bar。
+- `printedHit()` 即攻擊按鈕上及詳情內的數字，亦是一擊在計算暴擊之前的傷害。
 
-## Buttons (canon conv-676)
+## 按鈕（canon conv-676）
 
-One source: the `.btn` block in `index.html`. `.btn` is the gold primary; add one colour (`-jade`, `-dark`, `-veil`, `-ghost`) and one
-size (`-wide`, `-act`, `-square`, `-icon`). A view places a button, it never paints one.
+單一來源：`index.html` 內的 `.btn` 區塊。`.btn` 為金色主按鈕；加一個顏色（`-jade`、`-dark`、`-veil`、`-ghost`）及一個
+尺寸（`-wide`、`-act`、`-square`、`-icon`）。畫面只負責放置按鈕，永不自行繪製樣式。
 
-Pins (Playwright, `cd tests && npm i`):
-- `node buttons.mjs [--url …]` — every action button wears `.btn`, and nothing else paints one (no browser needed)
-- `node icon-law.mjs [--url …] [--shots dir]` — signs and numbers only in four languages at 320x640, words kept for screen readers, battlefield >= 70%, details explain, blocked lib falls back to words
-- `node series-label.mjs [--url …]` — JadeFall series name first in title / og / twitter / manifest / README (ruling 2026-11-30; no browser needed)
-- `node focus-lock.mjs [--url https://goldenseam.dawnstudio.app/]` — lock toggle, no mid-round shift, round start locks, 地獄 numbers
-- `node screen-first.mjs [--url …]` — first screen belongs to play (⚙ settings)
+Pins（Playwright，`cd tests && npm i`）：
+- `node buttons.mjs [--url …]` — 每個操作按鈕均套用 `.btn`，且沒有其他地方另行繪製按鈕樣式（無須瀏覽器）
+- `node icon-law.mjs [--url …] [--shots dir]` — 在 320x640 下，四種語言均只有標誌及數字，文字留給 screen reader，戰場 >= 70%，詳情有解釋，lib 被封鎖時退回文字
+- `node series-label.mjs [--url …]` — title / og / twitter / manifest / README 均以 JadeFall 系列名為先（2026-11-30 裁定；無須瀏覽器）
+- `node focus-lock.mjs [--url https://goldenseam.dawnstudio.app/]` — 鎖的切換、回合途中不移位、回合開始即上鎖、地獄的數值
+- `node screen-first.mjs [--url …]` — 首個畫面屬於遊戲（⚙ 設定）

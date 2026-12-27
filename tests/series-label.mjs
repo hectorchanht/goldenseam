@@ -34,8 +34,11 @@ const man = JSON.parse(await load("manifest.webmanifest"));
 only("manifest name", [man.name]);
 check("manifest description starts with the series name", /^JadeFall 系列/.test(man.description || ""), man.description);
 
-const intro = local("README.md").split("\n").slice(1).find((l) => l.trim()) || "";
-check("README intro (first line under the heading) opens with the series and spells the label", intro.startsWith("**JadeFall series (玉降系列)**") && intro.includes(LABEL), intro.slice(0, 80));
+// README.md is the Traditional Chinese default, README.en.md the English text beside it; the language switcher sits above the intro.
+for (const f of ["README.md", "README.en.md"]) {
+  const intro = local(f).split("\n").slice(1).find((l) => l.trim() && !l.startsWith("**[繁體中文](README.md)")) || "";
+  check(`${f} intro (first line under the heading and the language switcher) opens with the series and spells the label`, intro.startsWith("**JadeFall series (玉降系列)**") && intro.includes(LABEL), intro.slice(0, 80));
+}
 
 console.log(fails.length ? `\n${fails.length} FAILED` : "\nall passed");
 process.exit(fails.length ? 1 : 0);
