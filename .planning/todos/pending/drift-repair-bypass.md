@@ -15,3 +15,5 @@ How a removed, damaged plate keeps its damage is a design choice: decide it befo
 ## Done when
 
 k3, k4 (`core-logic.mjs`) and n1 (`duel-flow.mjs`) print XPASS and are moved to `check`.
+
+Keep one way back: with everything broken and no materials, sewing spare plates is the only way into a fair fight, because a loss pays no thread and every repair needs thread. `campaign.mjs` (ce) fails if a fix closes it.
