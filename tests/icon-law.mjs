@@ -73,6 +73,8 @@ async function open(lang, block) {
 }
 async function judge(page, tag, minGlyphs) {
   await page.waitForTimeout(400);
+  // on a busy machine the view can still be fading in after 400 ms; only its own entrance, so short-lived pops stay measured
+  await page.waitForFunction(() => document.querySelector(".view.active").getAnimations().every((x) => x.playState === "finished"));
   const p = await page.evaluate(look);
   check(`(a) ${tag}: signs and numbers only`, !p.letters.length, JSON.stringify([...new Set(p.letters)].slice(0, 8)));
   check(`(b) ${tag}: every control has its words`, !p.mute.length, JSON.stringify(p.mute));
