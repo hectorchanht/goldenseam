@@ -12,6 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { pastFirstDuel } from "./past-first-duel.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -69,7 +70,7 @@ async function open(lang, block) {
   await page.goto(url, { waitUntil: "load" });
   await page.waitForFunction(() => window.DawnGameSettingsMounted && document.querySelector("#slots .slot"));
   // past the first duel, so the bench tools are out (the first visit itself is first-visit.mjs)
-  if (!block) await page.evaluate(() => { S.lastResult = { win: true, turns: 1, loot: { shard: 0, thread: 0, hide: 0 } }; renderBench(); __coachUpdate(); });
+  if (!block) await pastFirstDuel(page);
   await page.waitForTimeout(700);
   return page;
 }

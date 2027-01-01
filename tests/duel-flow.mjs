@@ -17,6 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { freshBench } from "./past-first-duel.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -49,14 +50,7 @@ const page = await ctx.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(String(e)));
 
-const fresh = async () => {
-  await page.goto(url, { waitUntil: "load" });
-  await page.evaluate(() => { try { localStorage.clear(); } catch (e) {} });
-  await page.reload({ waitUntil: "load" });
-  await page.waitForTimeout(200);
-  // past the first duel, so the bench tools are out (the first visit itself is first-visit.mjs)
-  await page.evaluate(() => { Math.random = () => 0.99; S.lastResult = { win: true, turns: 1, loot: { shard: 0, thread: 0, hide: 0 } }; renderBench(); __coachUpdate(); });
-};
+const fresh = () => freshBench(page, url);
 const DEFAULT = ["p-wood-j", "p-fire-c", "p-earth-j", "p-metal-c", "p-water-j"];
 
 try {
