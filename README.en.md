@@ -39,6 +39,7 @@ size (`-wide`, `-act`, `-square`, `-icon`). A view places a button, it never pai
 Pins (Playwright, `cd tests && npm i`):
 - `node buttons.mjs [--url …]` — every action button wears `.btn`, and nothing else paints one (no browser needed)
 - `node icon-law.mjs [--url …] [--shots dir]` — signs and numbers only in four languages at 320x640, words kept for screen readers, battlefield >= 70%, details explain, blocked lib falls back to words
+- `node first-visit.mjs [--url …|--file …]` — before the first duel the bench is a ready-made armour and one gold button, two taps to the first blow; the tools come back after it; the five element colours, danger red and main-button gold stay 25 or more apart (fire = orange, metal = silver)
 - `node series-label.mjs [--url …]` — JadeFall series name first in title / og / twitter / manifest / README (ruling 2026-11-30; no browser needed)
 - `node focus-lock.mjs [--url https://goldenseam.dawnstudio.app/]` — lock toggle, no mid-round shift, round start locks, 地獄 numbers
 - `node screen-first.mjs [--url …]` — first screen belongs to play (⚙ settings)

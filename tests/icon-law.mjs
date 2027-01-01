@@ -68,11 +68,15 @@ async function open(lang, block) {
   page.on("pageerror", (e) => page.errors.push(String(e)));
   await page.goto(url, { waitUntil: "load" });
   await page.waitForFunction(() => window.DawnGameSettingsMounted && document.querySelector("#slots .slot"));
+  // past the first duel, so the bench tools are out (the first visit itself is first-visit.mjs)
+  if (!block) await page.evaluate(() => { S.lastResult = { win: true, turns: 1, loot: { shard: 0, thread: 0, hide: 0 } }; renderBench(); __coachUpdate(); });
   await page.waitForTimeout(700);
   return page;
 }
 async function judge(page, tag, minGlyphs) {
   await page.waitForTimeout(400);
+  // measure the settled screen: on a loaded host the view was still sliding in (share 0.68-0.73, at rest 0.707)
+  await page.waitForFunction(() => document.querySelector("#slots .slot svg[data-glyph]") && document.getAnimations().every((a) => a.playState === "finished" || a.effect.getComputedTiming().iterations === Infinity), null, { timeout: 8000 }).catch(() => {});
   const p = await page.evaluate(look);
   check(`(a) ${tag}: signs and numbers only`, !p.letters.length, JSON.stringify([...new Set(p.letters)].slice(0, 8)));
   check(`(b) ${tag}: every control has its words`, !p.mute.length, JSON.stringify(p.mute));

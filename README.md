@@ -39,6 +39,7 @@ Baseline commit = 2026-11-30 線上網站的 snapshot，每個 byte 均相同。
 Pins（Playwright，`cd tests && npm i`）：
 - `node buttons.mjs [--url …]` — 每個操作按鈕均套用 `.btn`，且沒有其他地方另行繪製按鈕樣式（無須瀏覽器）
 - `node icon-law.mjs [--url …] [--shots dir]` — 在 320x640 下，四種語言均只有標誌及數字，文字留給 screen reader，戰場 >= 70%，詳情有解釋，lib 被封鎖時退回文字
+- `node first-visit.mjs [--url …|--file …]` — 首戰前工房只有現成玉甲與金色出戰掣，兩撳出首招；首戰後工具全部返回；五行色、危險紅、主掣金兩兩色差 >= 25（火 = 橙，金 = 銀）
 - `node series-label.mjs [--url …]` — title / og / twitter / manifest / README 均以 JadeFall 系列名為先（2026-11-30 裁定；無須瀏覽器）
 - `node focus-lock.mjs [--url https://goldenseam.dawnstudio.app/]` — 鎖的切換、回合途中不移位、回合開始即上鎖、地獄的數值
 - `node screen-first.mjs [--url …]` — 首個畫面屬於遊戲（⚙ 設定）

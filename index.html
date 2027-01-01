@@ -40,7 +40,9 @@ svg.dg{display:block;flex:none}
 .sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .n{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-weight:700;font-size:15px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .n.jade{color:var(--jade-ink)} .n.gold{color:var(--gold-ink)} .n.danger{color:var(--danger-ink)}
-.el-wood{color:#5cc47e} .el-fire{color:#f0694f} .el-earth{color:#d99c38} .el-metal{color:#e6b832} .el-water{color:#55abf0}
+/* element colours: fire is orange, never the danger red; metal is pale silver, never the main-button gold */
+:root{--el-wood:#5cc47e;--el-fire:#ff8a2b;--el-earth:#b98552;--el-metal:#cfd6da;--el-water:#55abf0}
+.el-wood{color:var(--el-wood)} .el-fire{color:var(--el-fire)} .el-earth{color:var(--el-earth)} .el-metal{color:var(--el-metal)} .el-water{color:var(--el-water)}
 
 /* the one button source (conv-676): .btn = gold primary, then one colour (-jade -dark -veil -ghost) and one size (-wide -act -square -icon).
    Never paint a button anywhere else; a view may only place one. Guard: tests/buttons.mjs */
@@ -226,6 +228,8 @@ canvas#stage{display:block;width:100%;height:100%}
 .coach .cdot i{width:8px;height:8px;border-radius:50%;border:2px solid var(--gold);display:block}
 .coach .cdot i.done{background:var(--gold)}
 .coach.gone{display:none}
+/* before the first duel (S2/S5/S7): a ready-made armour and one button; re-threading, stock and the chain come after it */
+.firstVisit #segbar,.firstVisit #coachBench,.firstVisit .swap,.firstVisit #chainviz{display:none}
 #coachDuel{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));margin:0;padding:0 8px;border-radius:9px;background:rgba(11,14,12,.7);pointer-events:none}
 .coach-glow{animation:coachglow 1.1s ease-in-out infinite!important}
 @keyframes coachglow{0%,100%{outline:3px solid rgba(255,211,77,0)}50%{outline:3px solid var(--gold-bright)}}
@@ -646,7 +650,9 @@ function renderMats(){
 var lastSewn=-1;
 var benchInitSig=null;
 var benchCeremonyDone=false;
+function firstVisit(){ return !S.lastResult; } /* no duel finished yet */
 function renderBench(){
+  document.body.classList.toggle("firstVisit",firstVisit());
   var c=computeArmour();
   var slotsEl=document.getElementById("slots"); slotsEl.innerHTML="";
   SLOT_DEFS.forEach(function(sd,idx){
@@ -694,7 +700,6 @@ function renderBench(){
   }
   if(c.gens>0){ cv.classList.remove("flow"); void cv.offsetWidth; cv.classList.add("flow");
     /* element-coloured light flows node to node along the generating links */
-    var ELCOL={wood:"#4caf6d",fire:"#e4573d",earth:"#c98f2e",metal:"#d9a521",water:"#3d9be4"};
     var nodes=cv.querySelectorAll(".node");
     for(var fi=0;fi<4;fi++){
       var ea=S.slots[fi]?plateById(S.slots[fi]).el:null, eb=S.slots[fi+1]?plateById(S.slots[fi+1]).el:null;
@@ -710,7 +715,7 @@ function renderBench(){
           if(dot.animate) dot.animate([{transform:"translateX(0)",opacity:1},{transform:"translateX("+dx+"px)",opacity:1}],{duration:480,easing:"ease-in-out",fill:"forwards"});
           setTimeout(function(){ dot.remove(); },560);
         }, delay);
-      })(nodes[fi],nodes[fi+1],ELCOL[eb],fi*130);
+      })(nodes[fi],nodes[fi+1],"var(--el-"+eb+")",fi*130);
     }
   }
   if(ceremony){
@@ -836,7 +841,6 @@ function sparks(x,y,n,cols,chunks){
     s.style.setProperty("--rr",(Math.random()*260-130)+"deg");
     host.appendChild(s); setTimeout((function(el){ return function(){ el.remove(); }; })(s),800); }
 }
-var ELCOL2={wood:"#4caf6d",fire:"#e4573d",earth:"#c98f2e",metal:"#d9a521",water:"#3d9be4"};
 function spawnSlash(x,y,cls){ var host=document.getElementById("pops"); var s=document.createElement("span"); s.className="slash "+(cls||"");
   s.style.left="calc("+x+"% - 48px)"; s.style.top=y+"%"; host.appendChild(s); setTimeout(function(){ s.remove(); },330); }
 function spawnRing(x,y,cls){ var host=document.getElementById("pops"); var s=document.createElement("span"); s.className="ring "+(cls||"");
@@ -915,7 +919,7 @@ function beastTurn(){
   else if(mvjp==="ヒッカキ"){ spawnSlash(bx-4,by-4,"red"); spawnSlash(bx+5,by+5,"red"); sparks(bx,by,8,["#e4573d","#ff9a86"],0); }
   else if(mvjp==="タックル"){ spawnRing(bx,by,""); sparks(bx,by,12,["#e08a3d","#ffd34d","#8a918c"],4); }
   else { sparks(bx,by,10,["#ffffff","#ece7d8","#ff9a86"],0); }
-  if(nowBroken){ var bp2=plateById(S.slots[idx]); shardBurst(bx,by,["#39c48d","#8a918c",bp2?ELCOL2[bp2.el]:"#d9a521","#565c59"],10); }
+  if(nowBroken){ var bp2=plateById(S.slots[idx]); shardBurst(bx,by,["#39c48d","#8a918c",bp2?"var(--el-"+bp2.el+")":"var(--el-metal)","#565c59"],10); }
   pop(S.guarding?"aegis":B.intent.g, bx, by-9, S.guarding?"#7fe6b6":"#ff9a86", S.guarding?38:52, 5);
   dmgPop("−"+dmg, bx, by-1, "#ff9a86");
   logLine(tf("logHit",{m:"<span class='jp'>"+B.intent.jp+"</span> "+(B.intent.name[S.lang]||B.intent.name.zh), s:sname(idx), d:dmg})+(S.guarding?"<span class='good'>"+t("logHitGuard")+"</span>":"")+(nowBroken?"<span class='bad'>"+t("logBreak")+"</span>":""),"");
@@ -964,11 +968,11 @@ function playerAttack(kind){
 function endDuel(win){
   S.duelOver=true;
   if(FL_mount()) FL.roundEnd();
-  if(window.__coachUpdate) window.__coachUpdate();
   var lm=(S.beast&&DIFFS[S.beast.tier]||DIFFS.normal).loot;
   var loot=win?{shard:Math.round(6*lm),thread:Math.round(3*lm),hide:Math.round(3*lm)}:{shard:2,thread:0,hide:0};
   S.mats.shard+=loot.shard; S.mats.thread+=loot.thread; S.mats.hide+=loot.hide;
   S.lastResult={win:win,loot:loot,turns:S.turn+1};
+  if(window.__coachUpdate) window.__coachUpdate(); /* after the result: the bench lessons start with it */
   saveGame();
   var lootTxt='<span class="pill jade">'+t("matShard")+' +'+loot.shard+'</span>'+(loot.thread?' <span class="pill gold">'+t("matThread")+' +'+loot.thread+'</span>':"")+(loot.hide?' <span class="pill">'+t("matHide")+' +'+loot.hide+'</span>':"");
   if(win){ SFX.win(); pop("victory", 50, 40, "#39c48d", 96, -5); sparks(50,35,22,["#39c48d","#ffd34d","#ece7d8"],4); logLine("<span class='good'>"+t("logWin")+"</span> "+lootTxt,""); }
@@ -1190,7 +1194,8 @@ var COACH_TXT={
     clearGlows();
     var bDone=paintBar(benchBar,COACH_TXT.bench,benchStep,L(COACH_TXT.benchDone));
     if(!bDone){
-      if(benchStep===0){ glow("#plates",true); glow('#segbar button[data-p="1"]',true); }
+      if(firstVisit()){ glow("#toDuelBtn",true); }
+      else if(benchStep===0){ glow("#plates",true); glow('#segbar button[data-p="1"]',true); }
       if(benchStep===1){ glow(".slots",true); }
       if(benchStep===2){ glow("#toDuelBtn",true); }
     }

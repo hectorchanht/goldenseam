@@ -54,7 +54,8 @@ const fresh = async () => {
   await page.evaluate(() => { try { localStorage.clear(); } catch (e) {} });
   await page.reload({ waitUntil: "load" });
   await page.waitForTimeout(200);
-  await page.evaluate(() => { Math.random = () => 0.99; });
+  // past the first duel, so the bench tools are out (the first visit itself is first-visit.mjs)
+  await page.evaluate(() => { Math.random = () => 0.99; S.lastResult = { win: true, turns: 1, loot: { shard: 0, thread: 0, hide: 0 } }; renderBench(); __coachUpdate(); });
 };
 const DEFAULT = "p-wood-j,p-fire-c,p-earth-j,p-metal-c,p-water-j";
 
