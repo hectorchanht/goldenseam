@@ -45,7 +45,7 @@ const knownBug = (name, ok, detail = "") => { console.log(`${ok ? "XPASS" : "BUG
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-await ctx.route(/cloudflareinsights|fonts\.(googleapis|gstatic)|dawnstudio\.app\/lib\//, (r) => r.abort());
+await ctx.route(/cloudflareinsights|fonts\.(googleapis|gstatic)|dawnstudio\.app\/lib\/(?!dawn-save\/)/, (r) => r.abort());
 const page = await ctx.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(String(e)));

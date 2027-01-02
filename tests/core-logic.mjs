@@ -2,7 +2,7 @@
 // The two other suites pin layout / focus lock / settings sheet; nothing pinned the game's numbers or its save.
 // This one drives the real index.html in Chromium and calls the page's own globals.
 //
-//   (a) save / load (jlyj-save-v1): round trip, reload restore, and every rejection / clamp path in loadGame
+//   (a) save / load (goldenseam.save): round trip, reload restore, and every rejection / clamp path in loadGame
 //   (b) computeArmour: base + GEN / CTL / SAME / LOOP bonuses, resonance ("printed = computed")
 //   (c) repairCost: price table, broken plate needs a hide, empty / full slot costs nothing
 //   (d) duel numbers: light / heavy damage incl. resonance, part damage ×1.6, horn break ATK −5,
@@ -85,18 +85,17 @@ try {
   check("(a) a page reload restores the saved game (not the default build)", after.slots[0] === "p-earth-j" && after.slots[1] === null && after.hp[3] === 0 && after.mats.thread === 11, JSON.stringify(after));
 
   const rejects = await page.evaluate(() => {
-    const K = "jlyj-save-v1", good = localStorage.getItem(K), out = {};
+    const K = "goldenseam.save", good = localStorage.getItem(K), out = {}; localStorage.removeItem(K + ".bak");
     const tryRaw = (name, raw) => {
       S.slots = ["X", "X", "X", "X", "X"]; S.mats = { shard: 99, thread: 99, hide: 99 };
       localStorage.setItem(K, raw); const ok = loadGame();
       out[name] = { ok, untouched: S.slots[0] === "X" && S.mats.shard === 99 };
     };
-    const g = JSON.parse(good);
+    const g = JSON.parse(good).data, wrap = (data) => JSON.stringify({ v: 1, data });
     tryRaw("corruptJson", "{not json");
-    tryRaw("wrongVersion", JSON.stringify({ ...g, v: 2 }));
-    tryRaw("fourSlots", JSON.stringify({ ...g, slots: g.slots.slice(0, 4) }));
-    tryRaw("noMats", JSON.stringify({ ...g, mats: undefined }));
-    tryRaw("nanMats", JSON.stringify({ ...g, mats: { shard: "x", thread: 1, hide: 1 } }));
+    tryRaw("fourSlots", wrap({ ...g, slots: g.slots.slice(0, 4) }));
+    tryRaw("noMats", wrap({ ...g, mats: undefined }));
+    tryRaw("nanMats", wrap({ ...g, mats: { shard: "x", thread: 1, hide: 1 } }));
     localStorage.removeItem(K); S.slots = ["X", "X", "X", "X", "X"];
     out.missing = { ok: loadGame(), untouched: S.slots[0] === "X" };
     localStorage.setItem(K, good);
@@ -105,8 +104,8 @@ try {
   for (const [k, v] of Object.entries(rejects)) check(`(a) loadGame rejects ${k} and leaves state alone`, v.ok === false && v.untouched, JSON.stringify(v));
 
   const clamp = await page.evaluate(() => {
-    localStorage.setItem("jlyj-save-v1", JSON.stringify({ v: 1, slots: ["p-wood-j", "nope", "p-earth-c", null, "p-fire-j"],
-      mats: { shard: -5, thread: "7", hide: 2 }, hp: { 0: 999, 1: 10, 2: -3, "4": "12" }, selected: 9, lastResult: { win: 1, turns: "x", loot: {} } }));
+    localStorage.setItem("goldenseam.save", JSON.stringify({ v: 1, data: { slots: ["p-wood-j", "nope", "p-earth-c", null, "p-fire-j"],
+      mats: { shard: -5, thread: "7", hide: 2 }, hp: { 0: 999, 1: 10, 2: -3, "4": "12" }, selected: 9, lastResult: { win: 1, turns: "x", loot: {} } } }));
     const ok = loadGame();
     return { ok, slots: S.slots, hp: S.hp, mats: S.mats, sel: S.selected, lr: S.lastResult };
   });
@@ -185,7 +184,7 @@ try {
   const loot = await page.evaluate(() => {
     startDuel(); const m0 = { ...S.mats }; endDuel(true); const win = S.lastResult.loot, m1 = { ...S.mats };
     startDuel(); endDuel(false); const lose = S.lastResult.loot;
-    return { win, lose, added: m1.shard - m0.shard, saved: JSON.parse(localStorage.getItem("jlyj-save-v1")).mats.shard === S.mats.shard };
+    return { win, lose, added: m1.shard - m0.shard, saved: JSON.parse(localStorage.getItem("goldenseam.save")).data.mats.shard === S.mats.shard };
   });
   check("(d) normal win loot 6 shard / 3 thread / 3 hide, added to mats", loot.win.shard === 6 && loot.win.thread === 3 && loot.win.hide === 3 && loot.added === 6, JSON.stringify(loot));
   check("(d) loss consolation 2 shard only, and the result is saved", loot.lose.shard === 2 && loot.lose.thread === 0 && loot.lose.hide === 0 && loot.saved, JSON.stringify(loot));

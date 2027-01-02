@@ -65,9 +65,9 @@ try {
   const rows1 = await page.evaluate(() => [...document.querySelectorAll("#repairList .repairrow")].map((r) => ({ txt: r.textContent, dis: r.querySelector("button").disabled })));
   check("(f) only the damaged slot gets a repair row", rows1.length === 1, JSON.stringify(rows1));
   await page.click("#repairList .repairrow button");
-  const paid = await page.evaluate(() => ({ hp: S.hp[0], mats: { ...S.mats }, saved: JSON.parse(localStorage.getItem("jlyj-save-v1")), allGood: document.getElementById("repairList").textContent, want: t("allGood") }));
+  const paid = await page.evaluate(() => ({ hp: S.hp[0], mats: { ...S.mats }, saved: JSON.parse(localStorage.getItem("goldenseam.save")).data, allGood: document.getElementById("repairList").textContent, want: t("allGood") }));
   check("(f) repair pays exactly ceil(21/10)=3 shard + 3 thread, restores hp 15→36", paid.hp === 36 && paid.mats.shard === 2 && paid.mats.thread === 2 && paid.mats.hide === 0, JSON.stringify(paid.mats));
-  check("(f) repair is saved (hp 36, mats 2/2 in jlyj-save-v1)", paid.saved.hp[0] === 36 && paid.saved.mats.shard === 2 && paid.saved.mats.thread === 2, JSON.stringify(paid.saved.hp));
+  check("(f) repair is saved (hp 36, mats 2/2 in goldenseam.save)", paid.saved.hp[0] === 36 && paid.saved.mats.shard === 2 && paid.saved.mats.thread === 2, JSON.stringify(paid.saved.hp));
   check("(f) nothing damaged → the list shows the all-good line, no buttons", paid.allGood.trim() === paid.want, paid.allGood.slice(0, 40));
   const noBtn = await page.evaluate(() => document.querySelectorAll("#repairList button").length);
   check("(f) no repair buttons once everything is whole", noBtn === 0, String(noBtn));
@@ -161,7 +161,7 @@ try {
   await fresh();
   await page.evaluate(() => { S.hp[0] = 5; switchView("bench"); });
   await page.click('[data-move="1"][data-idx="0"]');
-  const swap = await page.evaluate(() => ({ slots: S.slots.slice(0, 2), hp: [S.hp[0], S.hp[1]], sel: S.selected, saved: JSON.parse(localStorage.getItem("jlyj-save-v1")) }));
+  const swap = await page.evaluate(() => ({ slots: S.slots.slice(0, 2), hp: [S.hp[0], S.hp[1]], sel: S.selected, saved: JSON.parse(localStorage.getItem("goldenseam.save")).data }));
   check("(j) ▼ swaps plate AND its hp with the slot below, selection follows", swap.slots[0] === "p-fire-c" && swap.slots[1] === "p-wood-j" && swap.hp[0] === 22 && swap.hp[1] === 5 && swap.sel === 1, JSON.stringify(swap));
   check("(j) the swap is saved", swap.saved.slots[1] === "p-wood-j" && swap.saved.hp[1] === 5, JSON.stringify(swap.saved.slots));
   const edge = await page.evaluate(() => { const s = S.slots.join(); document.querySelector('[data-move="-1"][data-idx="0"]').click(); return s === S.slots.join(); });

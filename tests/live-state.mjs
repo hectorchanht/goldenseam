@@ -45,7 +45,7 @@ const knownBug = (name, ok, detail = "") => { console.log(`${ok ? "XPASS" : "BUG
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-await ctx.route(/cloudflareinsights|fonts\.(googleapis|gstatic)|dawnstudio\.app\/lib\//, (r) => r.abort());
+await ctx.route(/cloudflareinsights|fonts\.(googleapis|gstatic)|dawnstudio\.app\/lib\/(?!dawn-save\/)/, (r) => r.abort());
 const page = await ctx.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(String(e)));
@@ -88,7 +88,7 @@ try {
   await slot(1);
   await page.click('#segbar button[data-p="1"]');
   await page.click('#plates .plate:not(.placed):has-text("緋玉")');
-  const sewn = await page.evaluate(() => ({ id: S.slots[1], hp: S.hp[1], saved: JSON.parse(localStorage.getItem("jlyj-save-v1")).slots[1], back: document.querySelector('#segbar button[data-p="0"]').classList.contains("on"), free: !document.querySelectorAll("#plates .plate")[6].classList.contains("placed") }));
+  const sewn = await page.evaluate(() => ({ id: S.slots[1], hp: S.hp[1], saved: JSON.parse(localStorage.getItem("goldenseam.save")).data.slots[1], back: document.querySelector('#segbar button[data-p="0"]').classList.contains("on"), free: !document.querySelectorAll("#plates .plate")[6].classList.contains("placed") }));
   check("(ab) tapping a plate sews it into the selected slot at full hp (19×2), saved, slots panel returns, old plate is free", sewn.id === "p-fire-j" && sewn.hp === 38 && sewn.saved === "p-fire-j" && sewn.back && sewn.free, JSON.stringify(sewn));
   const next = await page.evaluate(() => { S.slots[3] = null; S.selected = 0; renderBench(); [...document.querySelectorAll("#plates .plate")].find((b) => !b.classList.contains("placed")).click(); return S.selected; });
   check("(ab) after sewing, selection jumps to the first empty slot", next === 3, String(next));
@@ -187,8 +187,8 @@ try {
     const wrong = man.icons.filter((i) => { const f = path.join(root, i.src); if (!fs.existsSync(f)) return true; const b = fs.readFileSync(f); return `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}` !== i.sizes; }).map((i) => i.src);
     check("(ag) every manifest icon exists at its declared size", man.icons.length > 0 && !wrong.length, wrong.join());
     const html = fs.readFileSync(rootFile, "utf8"), declared = JSON.parse(fs.readFileSync(path.join(root, "platform-stores.json"), "utf8")).stores.map((s) => s.name);
-    const keys = [...new Set(html.match(/"jlyj-[a-z0-9-]+"/g).map((k) => k.slice(1, -1)))];
-    check("(ag) every jlyj-* localStorage key is declared in platform-stores.json", keys.length >= 3 && keys.every((k) => declared.includes(k)), JSON.stringify([keys, declared]));
+    const keys = [...new Set(html.match(/"(?:jlyj-[a-z0-9-]+|goldenseam\.save)"/g).map((k) => k.slice(1, -1)))];
+    check("(ag) every localStorage key is declared in platform-stores.json", keys.length >= 3 && keys.every((k) => declared.includes(k)), JSON.stringify([keys, declared]));
   }
 
   // ---------- (ah) KNOWN BUGS — assert the correct behaviour
@@ -203,13 +203,13 @@ try {
   await fresh();
   const gap = await page.evaluate(() => { S.slots = ["p-wood-j", null, "p-fire-c", null, null]; S.hp = {}; renderBench(); return { gens: computeArmour().gens, drawn: document.querySelectorAll("#chainviz .arr.good").length }; });
   knownBug("(w2) the chain drawing shows as many generating links as the total counts (wood, empty, fire)", gap.gens === gap.drawn, JSON.stringify(gap));
-  // w3: a save this version cannot read is replaced by the default build during boot.
+  // w3: an old save this version cannot read stays where it is; the game starts over beside it.
   await fresh();
   const future = JSON.stringify({ v: 2, slots: DEFAULT.split(","), mats: { shard: 999, thread: 9, hide: 5 }, hp: {}, selected: 0 });
   await page.evaluate((s) => localStorage.setItem("jlyj-save-v1", s), future);
   await page.reload({ waitUntil: "load" });
   const kept = await page.evaluate(() => Object.keys(localStorage).map((k) => localStorage.getItem(k)));
-  knownBug("(w3) an unreadable (newer) save is kept somewhere, not wiped at boot", kept.some((v) => v.includes("999")), JSON.stringify(kept).slice(0, 120));
+  check("(w3) an unreadable (newer) save is kept somewhere, not wiped at boot", kept.some((v) => v.includes("999")), JSON.stringify(kept).slice(0, 120));
   // w4: paint() adds the glow, then renderRepair() rebuilds the buttons without it.
   await fresh();
   await page.evaluate(() => { startDuel(); S.hp[0] = 1; endDuel(true); });

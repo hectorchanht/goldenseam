@@ -18,7 +18,7 @@ import { suite, check, knownBug, watch, PHONE } from "./lib/harness.mjs";
 await suite("details-stage", async ({ browser, url }) => {
 async function open(options) {
   const ctx = await browser.newContext(options);
-  await ctx.route(/cloudflareinsights|fonts\.(googleapis|gstatic)|dawnstudio\.app\/lib\//, (r) => r.abort());
+  await ctx.route(/cloudflareinsights|fonts\.(googleapis|gstatic)|dawnstudio\.app\/lib\/(?!dawn-save\/)/, (r) => r.abort());
   const page = watch(await ctx.newPage());
   await page.goto(url, { waitUntil: "load" });
   await page.waitForTimeout(200);

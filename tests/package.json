@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node series-label.mjs && node buttons.mjs && node indexing.test.mjs && node favicon.test.mjs && node publish-gate.test.mjs && node icon-law.mjs && node focus-lock.mjs && node screen-first.mjs && node core-logic.mjs && node duel-flow.mjs && node session-flow.mjs && node live-state.mjs && node details-stage.mjs && node first-visit.mjs && node arrival.mjs",
+    "test": "node series-label.mjs && node buttons.mjs && node indexing.test.mjs && node favicon.test.mjs && node publish-gate.test.mjs && node icon-law.mjs && node focus-lock.mjs && node screen-first.mjs && node core-logic.mjs && node duel-flow.mjs && node session-flow.mjs && node live-state.mjs && node details-stage.mjs && node first-visit.mjs && node arrival.mjs && node save-pack.mjs",
+    "test:save-pack": "node save-pack.mjs",
     "test:first-visit": "node first-visit.mjs",
     "mutation": "node mutation.mjs",
     "test:arrival": "node arrival.mjs",

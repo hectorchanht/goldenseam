@@ -99,7 +99,7 @@ try {
   check("(iv) hell: the duel header names the tier (地獄)", /地獄/.test(hell.hud), hell.hud);
   const loot = await page.evaluate(() => { S.beast.hp = 0; endDuel(true); return S.lastResult.loot; });
   check("(iv) hell: win loot ×2 (玉屑 6→12, 金縷 3→6)", loot.shard === 12 && loot.thread === 6, JSON.stringify(loot));
-  await page.evaluate(() => { localStorage.setItem("jlyj-diff-v1", "normal"); localStorage.removeItem("jlyj-save-v1"); });
+  await page.evaluate(() => { localStorage.setItem("jlyj-diff-v1", "normal"); ["goldenseam.save", "goldenseam.save.bak"].forEach((k) => localStorage.removeItem(k)); });
   await page.reload({ waitUntil: "load" });
   await page.waitForTimeout(300);
   check("(iv) persisted tier is restored on load", (await page.$eval('#diffseg button[data-diff="normal"]', (b) => b.getAttribute("aria-checked"))) === "true");

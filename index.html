@@ -110,6 +110,8 @@ main{flex:1;min-height:0;display:flex;width:100%;max-width:1060px;margin:0 auto}
 .tile .src{position:absolute;right:-7px;bottom:-7px;padding:1px;border-radius:50%;background:var(--tile);color:#d8d2c0;border:1px solid var(--stone)}
 .tile .ko{position:absolute;left:-7px;top:-7px;padding:1px;border-radius:50%;background:var(--danger-d);color:#fff}
 .tile.empty{color:var(--stone)}
+.goldseam .tile:not(.empty){border:3px double var(--gold-bright)}
+#saveNotice{position:fixed;left:8px;right:8px;bottom:8px;z-index:60;min-height:44px;padding:10px 14px;border:2px solid var(--danger);border-radius:10px;background:#0b0e0c;color:#ece7d8;font:600 14px/1.4 system-ui,sans-serif;text-align:left}
 .chainviz{position:relative;display:flex;align-items:flex-start;justify-content:center;gap:3px;margin:6px 0 0;min-height:46px;flex:none;font-family:var(--font-mono)}
 .chainviz .node{width:34px;height:34px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;background:var(--tile);--glyph-ink:var(--tile)}
 .chainviz .node.none{color:var(--stone);border-style:dashed}
@@ -369,11 +371,15 @@ canvas#stage{display:block;width:100%;height:100%}
 </section>
 </main>
 
+<div id="dawnPack"></div>
 <dialog class="sheet" id="sheet" aria-labelledby="sheetTitle">
   <header><h2 id="sheetTitle"></h2><button class="btn btn-ghost btn-icon" id="sheetClose" type="button"><span class="g" data-g="close"></span><span class="sr" data-i18n="close"></span></button></header>
   <div class="sbox" id="sheetBody" tabindex="0"></div>
 </dialog>
 <script src="https://dawnstudio.app/lib/dawn-glyph/v1/dawn-glyph.js?v=1.12.0"></script>
+<!-- Dawn Save: the shared versioned device save. Dawn Pack: the shared starter pack card. -->
+<script src="https://dawnstudio.app/lib/dawn-save/v1/dawn-save.js"></script>
+<script src="https://dawnstudio.app/lib/dawn-pack/v1/dawn-pack.js"></script>
 <script>
 "use strict";
 /* ================= I18N — 繁中 / EN / 日本語 / 한국어 ================= */
@@ -535,21 +541,32 @@ try{ savedLang=localStorage.getItem("jlyj-lang")||"zh"; }catch(e){}
 if(["zh","en","ja","ko"].indexOf(savedLang)<0) savedLang="zh";
 var S={ lang:savedLang, slots:[null,null,null,null,null], selected:0,
   mats:{shard:14,thread:9,hide:5}, hp:{},
-  beast:null, duelOver:false, guarding:false, targetPart:0, turn:0, heavyCd:0, lastResult:null, hitAt:0, hitLvl:0 };
+  beast:null, duelOver:false, guarding:false, targetPart:0, turn:0, heavyCd:0, lastResult:null, hitAt:0, hitLvl:0, pack:false };
 function plateById(id){ for(var i=0;i<PLATES.length;i++) if(PLATES[i].id===id) return PLATES[i]; return null; }
-/* ================= PERSISTENT SAVE (jlyj-save-v1) ================= */
-var SAVE_KEY="jlyj-save-v1";
+/* ================= PERSISTENT SAVE =================
+   Shared Dawn Save (key "goldenseam.save"). The save before 2027-01-01, "jlyj-save-v1", is read once and left untouched.
+   loadGame() still checks every field. */
+var SAVE=window.DawnSave?DawnSave.open({key:"goldenseam.save",version:1,defaults:{pack:false},
+  legacy:function(get){ var d=JSON.parse(get("jlyj-save-v1")); if(d&&d.v!==1) throw new Error("unknown save version"); if(d) delete d.v; return d; },
+  onStatus:function(){ setTimeout(saveNotice,0); }})
+  :{data:function(){return {};},reload:function(){return {};},update:function(){return false;},status:function(){return "unsaved";}};
+var SAVE_LOST={zh:"存檔功能載入唔到，閂咗頁進度就冇。",en:"Saving did not load. Your progress is lost when you close the page.",ja:"保存機能を読み込めません。ページを閉じると進行は消えます。",ko:"저장 기능을 불러오지 못했습니다. 페이지를 닫으면 진행이 사라집니다."};
+/* one line over the game, tap to close; only when the save is in trouble */
+function saveNotice(){
+  var st=SAVE.status(), el=document.getElementById("saveNotice"); if(st==="ok"){ if(el) el.remove(); return; }
+  if(!el){ el=document.createElement("button"); el.type="button"; el.id="saveNotice"; el.onclick=function(){ el.remove(); }; document.body.appendChild(el); }
+  el.textContent=(window.DawnSave?DawnSave.TEXT[st]:SAVE_LOST)[S.lang];
+}
 function saveGame(){
-  try{
-    var data={v:1,slots:S.slots.slice(),mats:{shard:S.mats.shard,thread:S.mats.thread,hide:S.mats.hide},hp:{},selected:S.selected,lastResult:S.lastResult};
-    for(var k in S.hp){ if(S.hp[k]!=null) data.hp[k]=S.hp[k]; }
-    localStorage.setItem(SAVE_KEY,JSON.stringify(data));
-  }catch(e){}
+  return SAVE.update(function(d){
+    d.slots=S.slots.slice(); d.mats={shard:S.mats.shard,thread:S.mats.thread,hide:S.mats.hide}; d.hp={};
+    for(var k in S.hp){ if(S.hp[k]!=null) d.hp[k]=S.hp[k]; }
+    d.selected=S.selected; d.lastResult=S.lastResult; d.pack=d.pack||S.pack;
+  });
 }
 function loadGame(){
   try{
-    var raw=localStorage.getItem(SAVE_KEY); if(!raw) return false;
-    var d=JSON.parse(raw); if(!d||d.v!==1||!Array.isArray(d.slots)||d.slots.length!==5) return false;
+    var d=SAVE.reload(); if(!Array.isArray(d.slots)||d.slots.length!==5) return false;
     var slots=[];
     for(var i=0;i<5;i++){ var id=d.slots[i]; slots.push((id&&plateById(id))?id:null); }
     if(!d.mats) return false;
@@ -572,6 +589,7 @@ function loadGame(){
       var lr=d.lastResult, lo=lr.loot;
       S.lastResult={win:!!lr.win,turns:parseInt(lr.turns,10)||1,loot:{shard:parseInt(lo.shard,10)||0,thread:parseInt(lo.thread,10)||0,hide:parseInt(lo.hide,10)||0}};
     } else S.lastResult=null;
+    S.pack=d.pack===true;
     return true;
   }catch(e){ return false; }
 }
@@ -1274,7 +1292,27 @@ if(!__hasSave){
 }else{
   for(var si=0;si<5;si++){ if(S.slots[si]&&S.hp[si]==null) S.hp[si]=slotMaxHp(si); }
 }
+/* ================= STARTER PACK (canon STARTER PACK STANDARD) =================
+   What the card prints is what packGrant() adds. The value line is counted from the prize of a won Trial duel. */
+var PACK=[["shard",10],["thread",20]];
+function packGrant(items){
+  function add(sign){ items.forEach(function(x){ if(x.mat) S.mats[x.mat]+=sign*x.n; }); S.pack=sign>0; }
+  add(1); if(!saveGame()) add(-1);
+  dressSeam(); renderMats(); renderRepair(); renderBench();
+}
+function dressSeam(){ document.body.classList.toggle("goldseam",S.pack); }
+dressSeam();
+if(window.DawnPack) (function(){
+  var wins=Math.ceil(Math.max(10/6,20/3)), word={zh:0,en:0,ja:0,ko:0};
+  function names(k){ var o={}; for(var l in word) o[l]=T[l][k]; return o; }
+  DawnPack.mount({host:"#dawnPack",langKey:"jlyj-lang",
+    value:{zh:"修甲材料 ≈ 贏 "+wins+" 場試煉 ・ 紋樣只換外觀，唔加防禦",en:"Repair stock ≈ "+wins+" won Trial duels ・ the pattern changes looks only, not defence",ja:"修理素材 ≈ 試煉 "+wins+" 勝分 ・ 紋様は見た目だけ、防御は不変",ko:"수리 재료 ≈ 시련 "+wins+"승 ・ 문양은 외형만, 방어는 그대로"},
+    items:PACK.map(function(x){ return {mat:x[0],glyph:MATG[x[0]],n:x[1],name:names(MATW[x[0]])}; }).concat([{glyph:"cuirass",n:1,name:{zh:"金縷紋甲片",en:"Gold-thread plate pattern",ja:"金縷紋の甲片",ko:"금루 문양 갑편"}}]),
+    ready:function(){ return !firstVisit(); }, owned:function(){ return S.pack; }, grant:packGrant});
+})();
+else console.error("Goldenseam: shared Dawn Pack did not load, no starter pack card");
 applyLang();
+saveNotice();
 </script>
 
 <!-- DAWN TESTER UNLOCK (canon: TESTER UNLOCK CODE, DAWN222) -->
@@ -1348,7 +1386,7 @@ setTimeout(mount,600);setTimeout(mount,1800);
 
 <!-- DAWN GAME SETTINGS (遊戲畫面第一法): language, sound, redeem code / tester unlock live behind one ⚙ — shared lib https://dawnstudio.app/lib/dawn-game-settings/v1/, config only here -->
 <script src="https://dawnstudio.app/lib/dawn-game-settings/v1/dawn-game-settings.js"></script>
-<script>if(window.DawnGameSettings)DawnGameSettings.mount({"langKey":"jlyj-lang","reserve":[".topstrip"],"sections":[{"key":"lang","sel":"#langSel"}]});</script>
+<script>if(window.DawnGameSettings)DawnGameSettings.mount({"langKey":"jlyj-lang","reserve":[".topstrip"],"sections":[{"key":"lang","sel":"#langSel"},{"key":"other","sel":"#dawnPack","label":window.DawnPack&&DawnPack.TITLE}]});</script>
 <!-- /DAWN GAME SETTINGS -->
 <!-- Dawn Analytics: the shared fleet module, inlined byte for byte (github.com/hectorchanht/dawn-analytics, v1.5.0). Anonymous, no cookies, Do-Not-Track stops it. -->
 <script>

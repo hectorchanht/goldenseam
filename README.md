@@ -43,3 +43,7 @@ Pins（Playwright，`cd tests && npm i`）：
 - `node series-label.mjs [--url …]` — title / og / twitter / manifest / README 均以 JadeFall 系列名為先（2026-11-30 裁定；無須瀏覽器）
 - `node focus-lock.mjs [--url https://goldenseam.dawnstudio.app/]` — 鎖的切換、回合途中不移位、回合開始即上鎖、地獄的數值
 - `node screen-first.mjs [--url …]` — 首個畫面屬於遊戲（⚙ 設定）
+
+## 存檔與新手禮包
+
+甲冑存於 `goldenseam.save`（共用 Dawn Save，另有 `.bak` 及 `.corrupt`）；舊鍵 `jlyj-save-v1` 只讀一次，不改動。新手禮包用共用 Dawn Pack，位於 ⚙，首場決鬥後出現。`tests/save-pack.mjs` 守住：舊進度保留、壞檔有備份、印出等於實發、只可買一次。
