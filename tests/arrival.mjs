@@ -32,7 +32,7 @@ await suite("arrival", async ({ browser }) => {
       if (u.hostname.endsWith("posthog.com")) { posts.push({ url: u.href, body: r.request().postData() }); return beacon === "down" ? r.abort() : r.fulfill({ status: 200, body: "{}", headers: { "access-control-allow-origin": "*" } }); }
       if (u.pathname.endsWith("/dawn-lang.js")) return r.fulfill({ contentType: "text/javascript", body: LANG_LIB });
       if (u.pathname === "/" && (u.href.startsWith(LIVE) || u.href.startsWith(PREVIEW) || u.hostname === "localhost")) return r.fulfill({ contentType: "text/html; charset=utf-8", body: html });
-      return r.abort();
+      return u.pathname === "/lib/dawn-save/v1/dawn-save.js" ? r.continue() : r.abort(); // the save is part of the game
     });
     await ctx.addInitScript((mode) => {
       window.__sent = [];
