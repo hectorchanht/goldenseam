@@ -111,7 +111,7 @@ main{flex:1;min-height:0;display:flex;width:100%;max-width:1060px;margin:0 auto}
 .tile .ko{position:absolute;left:-7px;top:-7px;padding:1px;border-radius:50%;background:var(--danger-d);color:#fff}
 .tile.empty{color:var(--stone)}
 .goldseam .tile:not(.empty){border:3px double var(--gold-bright)}
-#saveNotice{position:fixed;left:8px;right:8px;bottom:8px;z-index:60;min-height:44px;padding:10px 14px;border:2px solid var(--danger);border-radius:10px;background:#0b0e0c;color:#ece7d8;font:600 14px/1.4 system-ui,sans-serif;text-align:left}
+#saveNotice{position:fixed;left:8px;right:8px;bottom:8px;z-index:60;min-height:44px;padding:10px 14px;border-color:var(--danger);font:600 14px/1.4 system-ui,sans-serif;text-align:left}
 .chainviz{position:relative;display:flex;align-items:flex-start;justify-content:center;gap:3px;margin:6px 0 0;min-height:46px;flex:none;font-family:var(--font-mono)}
 .chainviz .node{width:34px;height:34px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;background:var(--tile);--glyph-ink:var(--tile)}
 .chainviz .node.none{color:var(--stone);border-style:dashed}
@@ -554,7 +554,7 @@ var SAVE_LOST={zh:"存檔功能載入唔到，閂咗頁進度就冇。",en:"Savi
 /* one line over the game, tap to close; only when the save is in trouble */
 function saveNotice(){
   var st=SAVE.status(), el=document.getElementById("saveNotice"); if(st==="ok"){ if(el) el.remove(); return; }
-  if(!el){ el=document.createElement("button"); el.type="button"; el.id="saveNotice"; el.onclick=function(){ el.remove(); }; document.body.appendChild(el); }
+  if(!el){ el=document.createElement("button"); el.type="button"; el.id="saveNotice"; el.className="btn btn-dark"; el.onclick=function(){ el.remove(); }; document.body.appendChild(el); }
   el.textContent=(window.DawnSave?DawnSave.TEXT[st]:SAVE_LOST)[S.lang];
 }
 function saveGame(){
