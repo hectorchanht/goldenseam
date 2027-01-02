@@ -13,48 +13,20 @@
 //
 // Shared Dawn libs are blocked, so the suite runs offline.
 // Usage: node tests/details-stage.mjs [--file other.html] [--url https://…] [--strict]
-import http from "node:http";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { chromium } from "playwright";
+import { suite, check, knownBug, watch, PHONE } from "./lib/harness.mjs";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const argv = process.argv.slice(2);
-const opt = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null; };
-const strict = argv.includes("--strict");
-
-let url = opt("--url"), server = null;
-if (!url) {
-  const file = path.resolve(opt("--file") || path.join(here, "..", "index.html"));
-  server = http.createServer((req, res) => {
-    if (new URL(req.url, "http://x").pathname !== "/") { res.writeHead(404); return res.end(); }
-    res.writeHead(200, { "content-type": "text/html; charset=utf-8" }); fs.createReadStream(file).pipe(res);
-  });
-  await new Promise((r) => server.listen(0, "127.0.0.1", r));
-  url = `http://127.0.0.1:${server.address().port}/`;
-}
-
-const fails = [], bugs = [];
-const check = (name, ok, detail = "") => { console.log(`${ok ? "ok  " : "FAIL"} ${name}${detail ? " — " + detail : ""}`); if (!ok) fails.push(name); };
-const knownBug = (name, ok, detail = "") => { console.log(`${ok ? "XPASS" : "BUG "} ${name}${detail ? " — " + detail : ""}`); if (!ok) bugs.push(name); };
-
-const browser = await chromium.launch();
-const errors = [];
+await suite("details-stage", async ({ browser, url }) => {
 async function open(options) {
   const ctx = await browser.newContext(options);
   await ctx.route(/cloudflareinsights|fonts\.(googleapis|gstatic)|dawnstudio\.app\/lib\//, (r) => r.abort());
-  const page = await ctx.newPage();
-  page.on("pageerror", (e) => errors.push(String(e)));
+  const page = watch(await ctx.newPage());
   await page.goto(url, { waitUntil: "load" });
   await page.waitForTimeout(200);
   await page.evaluate(() => { Math.random = () => 0.99; });
   return page;
 }
-const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const isOpen = (page) => page.evaluate(() => document.getElementById("sheet").open);
 
-try {
   const page = await open(PHONE);
   // rows of the sheet as [name, text]; the name is the <b>, so a lookup cannot match a word in a sentence.
   const rows = (k) => page.evaluate((key) => { __sheet(key); const r = [...document.querySelectorAll("#sheetBody dd")].map((d) => [d.querySelector("b").textContent, d.textContent.slice(d.querySelector("b").textContent.length)]);
@@ -114,15 +86,17 @@ try {
   const slots = () => page.evaluate(() => S.slots.join());
 
   let at = await ready();
-  await touch("touchStart", [at]); await page.waitForTimeout(150); await touch("touchEnd", []); await page.waitForTimeout(500);
+  await touch("touchStart", [at]); await page.waitForTimeout(40); await touch("touchEnd", []); await page.waitForTimeout(500);
   check("(bc) a short tap sews and opens no details", !(await isOpen(page)) && (await slots()).startsWith("p-metal-j"));
 
   at = await ready();
   const before = await slots();
-  await touch("touchStart", [at]); await page.waitForTimeout(80);
-  for (let i = 1; i <= 5; i++) await touch("touchMove", [{ x: at.x, y: at.y - i * 8 }]);
+  // No pause, and the first move is already past the 10 px limit: on a busy machine each step takes 100 ms or more, and a
+  // slow start is a real long press (450 ms).
+  await touch("touchStart", [at]);
+  for (let i = 1; i <= 3; i++) await touch("touchMove", [{ x: at.x, y: at.y - i * 16 }]);
   await page.waitForTimeout(600); const movedOpen = await isOpen(page); await touch("touchEnd", []);
-  check("(bc) a finger that moves (a scroll) neither opens details nor sews", !movedOpen && (await slots()) === before);
+  check("(bc) a finger that moves (a scroll) neither opens details nor sews", !movedOpen && (await slots()) === before, JSON.stringify({ movedOpen, before, after: await slots() }));
 
   await page.evaluate(() => __showPanel("slots"));
   await page.waitForTimeout(700); // slot pop-in
@@ -176,15 +150,4 @@ try {
   const left = await aim.evaluate(async () => { startDuel(); const hp = youTotalHp().cur, dmg = S.beast.intentDmg; playerAttack("light"); switchView("bench"); await new Promise((r) => setTimeout(r, 1100)); return { lost: hp - youTotalHp().cur, dmg, view: document.querySelector(".view.active").id, over: S.duelOver }; });
   check("(be) leaving the duel mid-strike: one strike lands, the player stays on the bench, the duel is still on", left.lost === left.dmg && left.view === "view-bench" && !left.over, JSON.stringify(left));
   await aim.context().close();
-
-  check("no page errors", errors.length === 0, JSON.stringify(errors.slice(0, 3)));
-} catch (e) {
-  check("suite ran without throwing", false, String(e && e.stack || e));
-} finally {
-  await browser.close();
-  if (server) server.close();
-}
-
-if (bugs.length) console.log(`\nknown bugs still open: ${bugs.length}`);
-if (fails.length || (strict && bugs.length)) { console.log(`\ndetails-stage FAIL (${fails.length} fail${strict ? `, ${bugs.length} known bug` : ""})`); process.exit(1); }
-console.log(`\ndetails-stage ok${bugs.length ? ` (known bugs still open: ${bugs.length})` : ""}`);
+});
